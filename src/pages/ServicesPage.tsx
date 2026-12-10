@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  Clock,
   Columns3,
   Info,
-  MoreHorizontal,
+  Pencil,
   Plus,
+  Search,
   Trash2,
   X,
 } from 'lucide-react';
@@ -14,12 +16,23 @@ interface ServicesPageProps {
   services: SalonService[];
   categories: string[];
   staff: StaffMember[];
-  onAddService: (srv: Omit<SalonService, 'id' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>) => void;
+  onAddService: (
+    srv: Omit<SalonService, 'id' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>
+  ) => void;
   onUpdateService: (id: string, patch: Partial<SalonService>) => void;
   onDeleteService: (id: string) => void;
   onAddCategory: (category: string) => void;
   onDeleteCategory: (category: string) => void;
+  initialSearch?: { query: string; ts: number } | null;
 }
+
+const CATEGORY_BADGE_MAP: Record<string, string> = {
+  Hair: 'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
+  Skin: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
+  Bridal: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-[#2E1A20] dark:text-[#FDA4AF] dark:border-[#52242E]',
+  Nails: 'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-[#251A3A] dark:text-[#C4B5FD] dark:border-[#3F2D63]',
+  Spa: 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-[#142538] dark:text-[#7DD3FC] dark:border-[#233E5C]',
+};
 
 export function ServicesPage({
   services,
@@ -30,6 +43,7 @@ export function ServicesPage({
   onDeleteService,
   onAddCategory,
   onDeleteCategory,
+  initialSearch,
 }: ServicesPageProps) {
   const [serviceFilter, setServiceFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -43,23 +57,45 @@ export function ServicesPage({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<SalonService | null>(null);
 
+  const defaultStaffFirst = staff[0] ? [staff[0].name.split(' ')[0]] : [];
+
   // Form State
   const [formName, setFormName] = useState('');
   const [formCategory, setFormCategory] = useState(categories[0] || 'Hair');
   const [formPrice, setFormPrice] = useState('1000');
   const [formDuration, setFormDuration] = useState('45');
-  const [formDoneBy, setFormDoneBy] = useState<string[]>(['Ananya']);
+  const [formDoneBy, setFormDoneBy] = useState<string[]>(defaultStaffFirst);
   const [formIncentive, setFormIncentive] = useState('Staff %');
   const [formOnWebsite, setFormOnWebsite] = useState(true);
   const [formIsNew, setFormIsNew] = useState(false);
 
+  useEffect(() => {
+    if (initialSearch?.query) {
+      setServiceFilter(initialSearch.query);
+      setCategoryFilter('All');
+      setPriceFilter('');
+      setDurationFilter('');
+      setPage(1);
+    }
+  }, [initialSearch]);
+
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = { All: services.length };
+    categories.forEach((cat) => {
+      map[cat] = services.filter((s) => s.category === cat).length;
+    });
+    return map;
+  }, [services, categories]);
+
   const filteredServices = useMemo(() => {
     return services.filter((s) => {
-      if (
-        serviceFilter.trim() &&
-        !s.name.toLowerCase().includes(serviceFilter.trim().toLowerCase())
-      ) {
-        return false;
+      if (serviceFilter.trim()) {
+        const q = serviceFilter.trim().toLowerCase();
+        const match =
+          s.name.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q) ||
+          s.doneBy.some((d) => d.toLowerCase().includes(q));
+        if (!match) return false;
       }
       if (categoryFilter !== 'All' && s.category !== categoryFilter) return false;
       if (priceFilter.trim() && !String(s.price).includes(priceFilter.trim())) return false;
@@ -80,10 +116,10 @@ export function ServicesPage({
   const openAddModal = () => {
     setEditingService(null);
     setFormName('');
-    setFormCategory(categories[0] || 'Hair');
+    setFormCategory(categoryFilter !== 'All' ? categoryFilter : categories[0] || 'Hair');
     setFormPrice('1200');
     setFormDuration('60');
-    setFormDoneBy([staff[0]?.name.split(' ')[0] || 'Ananya']);
+    setFormDoneBy(staff[0] ? [staff[0].name.split(' ')[0]] : []);
     setFormIncentive('Staff %');
     setFormOnWebsite(true);
     setFormIsNew(true);
@@ -111,7 +147,7 @@ export function ServicesPage({
       category: formCategory,
       price: Math.max(0, Number(formPrice) || 0),
       durationMin: Math.max(5, Number(formDuration) || 30),
-      doneBy: formDoneBy.length > 0 ? formDoneBy : ['Ananya'],
+      doneBy: formDoneBy.length > 0 ? formDoneBy : defaultStaffFirst,
       incentive: formIncentive.trim() || 'Staff %',
       onWebsite: formOnWebsite,
       isNew: formIsNew,
@@ -132,24 +168,29 @@ export function ServicesPage({
     setNewCategoryInput('');
   };
 
+  const activeWebsiteCount = useMemo(
+    () => services.filter((s) => s.onWebsite).length,
+    [services]
+  );
+
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+            <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
               Services
             </h1>
             <span
-              title="Services marked Visible publish immediately to the public booking website."
-              className="text-[#8E8780] cursor-help"
+              title="Services toggled Active publish immediately to the public booking website."
+              className="text-stone-400 cursor-help"
             >
               <Info className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
-            Add or change services any time; visible ones show on the website automatically.
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95] tabular-nums">
+            {services.length} services across {categories.length} categories · {activeWebsiteCount} active on booking website.
           </p>
         </div>
 
@@ -157,7 +198,7 @@ export function ServicesPage({
           <button
             type="button"
             onClick={() => setShowAuditCols((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-[#DDD5CB] dark:border-[#342F2D] text-[#5E5852] dark:text-[#B8B1AA]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#B8B1AA] hover:bg-stone-50 dark:hover:bg-[#1E1C1B] transition-colors whitespace-nowrap"
           >
             <Columns3 className="h-3.5 w-3.5" />
             <span>{showAuditCols ? 'Hide audit columns' : 'Show audit columns'}</span>
@@ -166,163 +207,243 @@ export function ServicesPage({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add service</span>
+            <span>Add Service</span>
           </button>
         </div>
       </div>
 
-      {/* Services Table */}
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="bg-[#FAF8F6] dark:bg-[#1D1B1A] border-b border-[#E6E0D8] dark:border-[#2B2725] text-xs font-semibold text-[#5E5852] dark:text-[#A19B95]">
-                <th className="py-3 px-3.5 w-16">Action</th>
-                <th className="py-3 px-3.5">Service</th>
-                <th className="py-3 px-3.5">Category</th>
-                <th className="py-3 px-3.5 text-right">Price</th>
-                <th className="py-3 px-3.5 text-right">Duration</th>
-                <th className="py-3 px-3.5">Done by</th>
-                <th className="py-3 px-3.5">Incentive</th>
-                <th className="py-3 px-3.5">On website</th>
-                {showAuditCols && (
-                  <>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Created at</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Created by</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Updated at</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Updated by</th>
-                  </>
-                )}
-              </tr>
-              <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-[#EFEAE3] dark:border-[#262321]">
-                <th className="py-1.5 px-3.5" />
-                <th className="py-1.5 px-3.5">
-                  <input
-                    type="text"
-                    value={serviceFilter}
-                    onChange={(e) => setServiceFilter(e.target.value)}
-                    placeholder="Service..."
-                    aria-label="Filter by service name"
-                    className="w-40 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
-                  />
-                </th>
-                <th className="py-1.5 px-3.5">
-                  <select
-                    value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    aria-label="Filter by category"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
-                  >
-                    <option value="All">All</option>
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </th>
-                <th className="py-1.5 px-3.5 text-right">
-                  <input
-                    type="text"
-                    value={priceFilter}
-                    onChange={(e) => setPriceFilter(e.target.value)}
-                    placeholder="₹..."
-                    aria-label="Filter by price"
-                    className="w-20 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514] text-right"
-                  />
-                </th>
-                <th className="py-1.5 px-3.5 text-right">
-                  <input
-                    type="text"
-                    value={durationFilter}
-                    onChange={(e) => setDurationFilter(e.target.value)}
-                    placeholder="min..."
-                    aria-label="Filter by duration"
-                    className="w-20 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514] text-right"
-                  />
-                </th>
-                <th colSpan={showAuditCols ? 7 : 3} />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
-              {paginatedRows.map((srv) => (
-                <tr
-                  key={srv.id}
-                  className="hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A] transition-colors"
+      {/* Category Filter Tabs + Search & Optional Numeric Filters */}
+      <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Category Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter services by category"
+            className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200/80 dark:border-[#322E2B]"
+          >
+            {['All', ...categories].map((cat) => {
+              const active = categoryFilter === cat;
+              const count = categoryCounts[cat] ?? 0;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setCategoryFilter(cat);
+                    setPage(1);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
+                      : 'text-stone-600 hover:text-stone-900 dark:text-[#A19B95] dark:hover:text-[#F4F1EE]'
+                  }`}
                 >
-                  <td className="py-2.5 px-3.5">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(srv)}
-                        className="p-1.5 rounded-md text-[#6B6661] hover:bg-[#EFEAE3] dark:hover:bg-[#2A2624]"
-                        aria-label={`Edit ${srv.name}`}
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                  <td className="py-2.5 px-3.5">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(srv)}
-                        className="font-medium text-[#191716] dark:text-[#F4F1EE] hover:text-[#6B1D2F] dark:hover:text-[#D9B679] text-left"
-                      >
-                        {srv.name}
-                      </button>
-                      {srv.isNew && <NewServiceMarker />}
-                    </div>
-                  </td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#443F3B] dark:text-[#D5CEC7]">
-                    {srv.category}
-                  </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular font-medium text-[#191716] dark:text-[#F4F1EE]">
-                    ₹{srv.price.toLocaleString('en-IN')}
-                  </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono-tabular text-xs text-[#5E5852] dark:text-[#A19B95]">
-                    {srv.durationMin} min
-                  </td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#443F3B] dark:text-[#D5CEC7]">
-                    {srv.doneBy.join(', ')}
-                  </td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#6B6661] dark:text-[#A19B95]">
-                    {srv.incentive}
-                  </td>
-                  <td className="py-2.5 px-3.5">
-                    <button
-                      type="button"
-                      onClick={() => onUpdateService(srv.id, { onWebsite: !srv.onWebsite })}
-                      title="Click to toggle website visibility"
-                      className="hover:opacity-80 transition-opacity"
-                    >
-                      <WebsiteVisibilityState visible={srv.onWebsite} />
-                    </button>
-                  </td>
+                  <span>{cat}</span>
+                  <span className="font-mono-tabular text-[11px] text-stone-400 dark:text-[#8E8780]">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Instant Search + Price/Duration Quick Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:flex-initial sm:w-64">
+              <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={serviceFilter}
+                onChange={(e) => {
+                  setServiceFilter(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search service or stylist..."
+                aria-label="Filter by service name"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F] dark:focus:border-[#D9B679]"
+              />
+            </div>
+            <input
+              type="text"
+              value={priceFilter}
+              onChange={(e) => setPriceFilter(e.target.value)}
+              placeholder="Price ₹..."
+              aria-label="Filter by price"
+              className="w-24 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+            />
+            <input
+              type="text"
+              value={durationFilter}
+              onChange={(e) => setDurationFilter(e.target.value)}
+              placeholder="Mins..."
+              aria-label="Filter by duration"
+              className="w-20 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Services Table */}
+      <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] overflow-hidden">
+        {filteredServices.length === 0 ? (
+          <div className="p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-stone-900 dark:text-[#F5F5F4]">
+              No services match the current filters
+            </p>
+            <p className="text-xs text-stone-500 dark:text-[#A19B95]">
+              Clear your search or add a new service to this category.
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setServiceFilter('');
+                  setCategoryFilter('All');
+                  setPriceFilter('');
+                  setDurationFilter('');
+                }}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#EAE6DF] dark:border-[#342F2D] bg-white dark:bg-[#1D1B1A] text-stone-700 dark:text-[#D5CEC7]"
+              >
+                Reset filters
+              </button>
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
+              >
+                + Add Service
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
+                  <th className="py-3 px-6">Service Name</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4 text-right">Duration</th>
+                  <th className="py-3 px-4 text-right">Price</th>
+                  <th className="py-3 px-4">Done By</th>
+                  <th className="py-3 px-4">Incentive</th>
+                  <th className="py-3 px-4">Active / Website</th>
                   {showAuditCols && (
                     <>
-                      <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66] whitespace-nowrap">
-                        {srv.createdAt}
-                      </td>
-                      <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{srv.createdBy}</td>
-                      <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66] whitespace-nowrap">
-                        {srv.updatedAt}
-                      </td>
-                      <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{srv.updatedBy}</td>
+                      <th className="py-3 px-4 whitespace-nowrap">Created at</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Created by</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Updated at</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Updated by</th>
                     </>
                   )}
+                  <th className="py-3 px-6 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
+                {paginatedRows.map((srv) => {
+                  const catBadge =
+                    CATEGORY_BADGE_MAP[srv.category] ||
+                    'bg-stone-100 text-stone-700 border-stone-200 dark:bg-[#24211F] dark:text-[#D5CEC7] dark:border-[#342F2D]';
+                  return (
+                    <tr
+                      key={srv.id}
+                      className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A] transition-colors"
+                    >
+                      <td className="py-3.5 px-6">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(srv)}
+                            className="font-medium text-stone-900 dark:text-[#F5F5F4] hover:text-[#6B1D2F] dark:hover:text-[#D9B679] text-left"
+                          >
+                            {srv.name}
+                          </button>
+                          {srv.isNew && <NewServiceMarker />}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full border ${catBadge}`}
+                        >
+                          {srv.category}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono-tabular text-xs text-stone-600 dark:text-[#A19B95]">
+                        <span className="inline-flex items-center gap-1 justify-end">
+                          <Clock className="h-3 w-3 text-stone-400" />
+                          <span>{srv.durationMin} mins</span>
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono-tabular font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                        ₹{srv.price.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#D5CEC7]">
+                        {srv.doneBy.join(', ')}
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-stone-500 dark:text-[#A19B95]">
+                        {srv.incentive}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={srv.onWebsite}
+                            aria-label={`Toggle ${srv.name} website availability`}
+                            onClick={() => onUpdateService(srv.id, { onWebsite: !srv.onWebsite })}
+                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1D2F] ${
+                              srv.onWebsite
+                                ? 'bg-[#6B1D2F] dark:bg-[#D9B679]'
+                                : 'bg-stone-300 dark:bg-[#3A3532]'
+                            }`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-150 ${
+                                srv.onWebsite ? 'translate-x-4' : 'translate-x-0'
+                              }`}
+                            />
+                          </button>
+                          <WebsiteVisibilityState visible={srv.onWebsite} />
+                        </div>
+                      </td>
+                      {showAuditCols && (
+                        <>
+                          <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
+                            {srv.createdAt}
+                          </td>
+                          <td className="py-3.5 px-4 text-xs text-stone-500">{srv.createdBy}</td>
+                          <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
+                            {srv.updatedAt}
+                          </td>
+                          <td className="py-3.5 px-4 text-xs text-stone-500">{srv.updatedBy}</td>
+                        </>
+                      )}
+                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(srv)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#1D1B1A] text-stone-700 dark:text-[#D5CEC7] hover:border-[#6B1D2F] hover:text-[#6B1D2F] dark:hover:border-[#D9B679] dark:hover:text-[#D9B679] transition-colors"
+                          aria-label={`Edit ${srv.name}`}
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-        <div className="px-4 py-3 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B6661] dark:text-[#A19B95]">
+        <div className="px-6 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-[#A19B95]">
           <div className="tabular-nums">
-            Showing {(currentPage - 1) * pageSize + 1}–
+            Showing {filteredServices.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
             {Math.min(currentPage * pageSize, filteredServices.length)} of {filteredServices.length}
           </div>
           <div className="flex items-center gap-3">
@@ -334,7 +455,7 @@ export function ServicesPage({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="px-2 py-1 rounded border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-2 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -348,14 +469,14 @@ export function ServicesPage({
         </div>
       </div>
 
-      {/* Categories Management Section (preserved from bottom of Screen 06 Markdown) */}
-      <section className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-4">
+      {/* Categories Management Section (preserved) */}
+      <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
+            <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
               Categories
             </h2>
-            <p className="text-xs text-[#6B6661] dark:text-[#A19B95]">
+            <p className="text-xs text-stone-500 dark:text-[#A19B95]">
               Service groups used in Appointment filters and website navigation.
             </p>
           </div>
@@ -366,7 +487,7 @@ export function ServicesPage({
               value={newCategoryInput}
               onChange={(e) => setNewCategoryInput(e.target.value)}
               placeholder="New category name"
-              className="px-3 py-1.5 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+              className="px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
             />
             <button
               type="submit"
@@ -383,13 +504,13 @@ export function ServicesPage({
             return (
               <div
                 key={cat}
-                className="px-3.5 py-2.5 rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-[#E6E0D8] dark:border-[#2B2725] flex items-center justify-between gap-2"
+                className="px-3.5 py-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] flex items-center justify-between gap-2"
               >
                 <div>
-                  <div className="text-sm font-medium text-[#191716] dark:text-[#F4F1EE]">
+                  <div className="text-sm font-medium text-stone-900 dark:text-[#F5F5F4]">
                     {cat}
                   </div>
-                  <div className="text-[11px] text-[#746D66] dark:text-[#8E8780] tabular-nums">
+                  <div className="text-[11px] text-stone-500 dark:text-[#8E8780] tabular-nums">
                     {count} {count === 1 ? 'service' : 'services'}
                   </div>
                 </div>
@@ -397,7 +518,7 @@ export function ServicesPage({
                   <button
                     type="button"
                     onClick={() => onDeleteCategory(cat)}
-                    className="p-1 text-[#8E8780] hover:text-[#B91C1C]"
+                    className="p-1 text-stone-400 hover:text-red-600"
                     title="Delete unused category"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -409,7 +530,7 @@ export function ServicesPage({
         </div>
       </section>
 
-      {/* Add / Edit Service Modal */}
+      {/* Clean Two-Column Add / Edit Service Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
@@ -418,44 +539,55 @@ export function ServicesPage({
         >
           <form
             onSubmit={handleSave}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-[#EFEAE3] dark:border-[#262321] flex items-center justify-between">
-              <h2 className="text-lg font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
-                {editingService ? `Edit ${editingService.name}` : 'Add service'}
-              </h2>
+            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                  {editingService ? `Edit ${editingService.name}` : 'Add Service'}
+                </h2>
+                <p className="text-xs text-stone-500 dark:text-[#A19B95]">
+                  Configure pricing, duration, assigned specialists, and website visibility.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B6661] hover:bg-[#F2EEE9]"
+                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
-              <div>
-                <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
-                  Service name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              {/* Left Column: Service Details & Pricing */}
+              <div className="space-y-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Service Details
+                </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                    Service name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formName}
+                    onChange={(e) => setFormName(e.target.value)}
+                    placeholder="e.g. Keratin Smooth Therapy"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Category
                   </label>
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>
@@ -464,86 +596,99 @@ export function ServicesPage({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
-                    Price (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={formPrice}
-                    onChange={(e) => setFormPrice(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
-                    Duration (min)
-                  </label>
-                  <input
-                    type="number"
-                    min={5}
-                    step={5}
-                    value={formDuration}
-                    onChange={(e) => setFormDuration(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
-                  />
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                      Price (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formPrice}
+                      onChange={(e) => setFormPrice(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                      Duration (mins)
+                    </label>
+                    <input
+                      type="number"
+                      min={5}
+                      step={5}
+                      value={formDuration}
+                      onChange={(e) => setFormDuration(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1.5">
-                  Done by
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {staff.map((st) => {
-                    const first = st.name.split(' ')[0];
-                    const checked = formDoneBy.includes(first);
-                    return (
-                      <label
-                        key={st.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] text-xs cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setFormDoneBy((prev) => [...prev, first]);
-                            } else {
-                              setFormDoneBy((prev) => prev.filter((item) => item !== first));
-                            }
-                          }}
-                        />
-                        <span>{first}</span>
-                      </label>
-                    );
-                  })}
+              {/* Right Column: Specialists, Incentives & Visibility */}
+              <div className="space-y-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Team &amp; Visibility
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1.5">
+                    Done by
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {staff.map((st) => {
+                      const first = st.name.split(' ')[0];
+                      const checked = formDoneBy.includes(first);
+                      return (
+                        <label
+                          key={st.id}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                            checked
+                              ? 'border-[#6B1D2F] bg-[#F3ECEE] text-[#6B1D2F] dark:border-[#D9B679] dark:bg-[#2E1A20] dark:text-[#F1D5B0]'
+                              : 'border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-700 dark:text-[#D5CEC7]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setFormDoneBy((prev) => [...prev, first]);
+                              } else {
+                                setFormDoneBy((prev) => prev.filter((item) => item !== first));
+                              }
+                            }}
+                          />
+                          <span>{first}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Incentive rule
                   </label>
                   <input
                     type="text"
                     value={formIncentive}
                     onChange={(e) => setFormIncentive(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   />
                 </div>
-                <div className="flex flex-col justify-end gap-2 pb-1">
-                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+
+                <div className="pt-1 space-y-2.5">
+                  <label className="flex items-center gap-2.5 text-xs font-medium cursor-pointer text-stone-700 dark:text-[#D5CEC7]">
                     <input
                       type="checkbox"
                       checked={formOnWebsite}
                       onChange={(e) => setFormOnWebsite(e.target.checked)}
                     />
-                    <span>Visible on booking website</span>
+                    <span>Active &amp; visible on booking website</span>
                   </label>
-                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <label className="flex items-center gap-2.5 text-xs font-medium cursor-pointer text-stone-700 dark:text-[#D5CEC7]">
                     <input
                       type="checkbox"
                       checked={formIsNew}
@@ -555,7 +700,7 @@ export function ServicesPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between">
               {editingService ? (
                 <button
                   type="button"
@@ -563,7 +708,7 @@ export function ServicesPage({
                     onDeleteService(editingService.id);
                     setModalOpen(false);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium text-[#B91C1C] bg-[#FEF2F2] border border-[#FACACA]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Delete</span>
@@ -575,7 +720,7 @@ export function ServicesPage({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                  className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                 >
                   Cancel
                 </button>

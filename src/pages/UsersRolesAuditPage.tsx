@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Columns3,
   Download,
   Info,
@@ -11,8 +13,10 @@ import {
   MoreHorizontal,
   Plus,
   Shield,
+  ShieldCheck,
   UserPlus,
   UserSquare2,
+  Users as UsersIcon,
   X,
 } from 'lucide-react';
 import { AuditLogEntry, RoleDefinition, RouteId, StaffMember, UserAccount } from '../types';
@@ -22,6 +26,48 @@ function getUserInitials(name: string): string {
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0][0].toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+function getRoleBadgeStyle(roleName: string): { label: string; classes: string; dot: string } {
+  const lower = roleName.toLowerCase();
+  if (lower.includes('admin')) {
+    return {
+      label: 'Admin',
+      classes:
+        'bg-[#6B1D2F]/10 text-[#6B1D2F] border-[#6B1D2F]/25 dark:bg-[#D9B679]/15 dark:text-[#D9B679] dark:border-[#D9B679]/30',
+      dot: 'bg-[#6B1D2F] dark:bg-[#D9B679]',
+    };
+  }
+  if (lower.includes('manager')) {
+    return {
+      label: 'Manager',
+      classes:
+        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
+      dot: 'bg-amber-500',
+    };
+  }
+  if (lower.includes('reception')) {
+    return {
+      label: 'Receptionist',
+      classes:
+        'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60',
+      dot: 'bg-sky-500',
+    };
+  }
+  if (lower.includes('staff') || lower.includes('stylist')) {
+    return {
+      label: 'Stylist',
+      classes:
+        'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
+      dot: 'bg-emerald-500',
+    };
+  }
+  return {
+    label: roleName,
+    classes:
+      'bg-stone-100 text-stone-700 border-stone-200 dark:bg-[#24211F] dark:text-[#D5CEC7] dark:border-[#342F2D]',
+    dot: 'bg-stone-500',
+  };
 }
 
 /* ------------------------- SCREEN 10: USERS ------------------------- */
@@ -71,6 +117,16 @@ export function UsersPage({
     });
   }, [users, nameFilter, emailFilter, roleFilter, statusFilter]);
 
+  const activeCount = useMemo(() => users.filter((u) => u.status === 'Active').length, [users]);
+  const adminCount = useMemo(
+    () => users.filter((u) => u.role.toLowerCase().includes('admin')).length,
+    [users]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedUsers = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   const handleInviteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!invName.trim() || !invEmail.trim()) return;
@@ -81,30 +137,35 @@ export function UsersPage({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+            <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
               Users
             </h1>
             <span
               title="Every workspace login maps to a role bundle defined in Roles."
-              className="text-[#8E8780] cursor-help"
+              className="text-stone-400 hover:text-stone-600 dark:text-[#8E8780] cursor-help"
             >
               <Info className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
-            The people in your workspace and the roles that grant their access.
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
+            The people in your workspace, their permission bundles, and live account status.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowAuditCols((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] text-[#5E5852] dark:text-[#B8B1AA]"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
+              showAuditCols
+                ? 'border-[#6B1D2F]/30 bg-[#6B1D2F]/5 text-[#6B1D2F] dark:border-[#D9B679]/40 dark:bg-[#D9B679]/10 dark:text-[#D9B679]'
+                : 'border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#B8B1AA] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]'
+            }`}
           >
             <Columns3 className="h-3.5 w-3.5" />
             <span>{showAuditCols ? 'Hide audit columns' : 'Show audit columns'}</span>
@@ -113,7 +174,7 @@ export function UsersPage({
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap shadow-xs transition-colors"
           >
             <UserPlus className="h-3.5 w-3.5" />
             <span>Invite User</span>
@@ -121,63 +182,121 @@ export function UsersPage({
         </div>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] overflow-hidden">
+      {/* Quick Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+          <div>
+            <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
+              Total Accounts
+            </div>
+            <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-stone-900 dark:text-[#F5F5F4]">
+              {users.length}
+            </div>
+          </div>
+          <div className="h-10 w-10 rounded-lg bg-stone-100 dark:bg-[#23201E] flex items-center justify-center text-stone-600 dark:text-[#D5CEC7]">
+            <UsersIcon className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+          <div>
+            <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
+              Active Logins
+            </div>
+            <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {activeCount}
+            </div>
+          </div>
+          <div className="h-10 w-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+          <div>
+            <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
+              Administrators
+            </div>
+            <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-[#6B1D2F] dark:text-[#D9B679]">
+              {adminCount}
+            </div>
+          </div>
+          <div className="h-10 w-10 rounded-lg bg-[#6B1D2F]/10 dark:bg-[#D9B679]/15 flex items-center justify-center text-[#6B1D2F] dark:text-[#D9B679]">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Directory Table */}
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-[#FAF8F6] dark:bg-[#1D1B1A] border-b border-[#E6E0D8] dark:border-[#2B2725] text-xs font-semibold text-[#5E5852] dark:text-[#A19B95]">
-                <th className="py-3 px-3.5 w-14">Action</th>
-                <th className="py-3 px-3.5">Name</th>
-                <th className="py-3 px-3.5">Email</th>
-                <th className="py-3 px-3.5">Role</th>
-                <th className="py-3 px-3.5">Status</th>
+              <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
+                <th className="py-3 px-4 w-14">Action</th>
+                <th className="py-3 px-4">User</th>
+                <th className="py-3 px-4">Email</th>
+                <th className="py-3 px-4">Role & Permission</th>
+                <th className="py-3 px-4">Access Status</th>
                 {showAuditCols && (
                   <>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Created at</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Updated at</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Created by</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Updated by</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Created at</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Updated at</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Created by</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Updated by</th>
                   </>
                 )}
               </tr>
-              <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-[#EFEAE3] dark:border-[#262321]">
-                <th className="py-1.5 px-3.5" />
-                <th className="py-1.5 px-3.5">
+              <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-stone-200/80 dark:border-[#262321]">
+                <th className="py-2 px-4" />
+                <th className="py-2 px-4">
                   <input
                     type="text"
                     value={nameFilter}
-                    onChange={(e) => setNameFilter(e.target.value)}
-                    placeholder="Name..."
+                    onChange={(e) => {
+                      setNameFilter(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Filter name..."
                     aria-label="Filter by name"
-                    className="w-36 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="w-40 px-2.5 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] focus:outline-none focus:border-[#6B1D2F]"
                   />
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-4">
                   <input
                     type="text"
                     value={emailFilter}
-                    onChange={(e) => setEmailFilter(e.target.value)}
-                    placeholder="Email..."
+                    onChange={(e) => {
+                      setEmailFilter(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Filter email..."
                     aria-label="Filter by email"
-                    className="w-44 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="w-44 px-2.5 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] focus:outline-none focus:border-[#6B1D2F]"
                   />
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-4">
                   <input
                     type="text"
                     value={roleFilter}
-                    onChange={(e) => setRoleFilter(e.target.value)}
+                    onChange={(e) => {
+                      setRoleFilter(e.target.value);
+                      setPage(1);
+                    }}
                     placeholder="Role..."
                     aria-label="Filter by role"
-                    className="w-28 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="w-28 px-2.5 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] focus:outline-none focus:border-[#6B1D2F]"
                   />
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-4">
                   <select
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as 'All' | 'Active' | 'Inactive')}
+                    onChange={(e) => {
+                      setStatusFilter(e.target.value as 'All' | 'Active' | 'Inactive');
+                      setPage(1);
+                    }}
                     aria-label="Filter by status"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="px-2.5 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] focus:outline-none focus:border-[#6B1D2F]"
                   >
                     <option value="All">All</option>
                     <option value="Active">Active</option>
@@ -187,135 +306,251 @@ export function UsersPage({
                 {showAuditCols && <th colSpan={4} />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
-              {filtered
-                .slice(
-                  (Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize))) - 1) * pageSize,
-                  Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize))) * pageSize
-                )
-                .map((u) => (
-                  <tr
-                    key={u.id}
-                    onClick={() => onViewUserDetails(u.id)}
-                    className="cursor-pointer hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A] transition-colors"
+            <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
+              {paginatedUsers.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={showAuditCols ? 9 : 5}
+                    className="py-12 px-6 text-center"
                   >
-                    <td
-                      className="py-2.5 px-3.5"
-                      onClick={(e) => e.stopPropagation()}
+                    <p className="text-sm font-medium text-stone-900 dark:text-[#F5F5F4]">
+                      No user accounts match the current filters
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500 dark:text-[#A19B95]">
+                      Reset column filters or invite a new workspace member.
+                    </p>
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNameFilter('');
+                          setEmailFilter('');
+                          setRoleFilter('');
+                          setStatusFilter('All');
+                          setPage(1);
+                        }}
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#1D1B1A]"
+                      >
+                        Reset filters
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInviteOpen(true)}
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
+                      >
+                        + Invite User
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                paginatedUsers.map((u) => {
+                  const roleStyle = getRoleBadgeStyle(u.role);
+                  const isActive = u.status === 'Active';
+                  return (
+                    <tr
+                      key={u.id}
+                      onClick={() => onViewUserDetails(u.id)}
+                      className="cursor-pointer hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A] transition-colors"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setEditingUser(u)}
-                        className="p-1.5 rounded-md text-[#6B6661] hover:bg-[#EFEAE3] dark:hover:bg-[#2A2624]"
-                        aria-label={`Manage ${u.name}`}
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </button>
-                    </td>
-                    <td className="py-2.5 px-3.5 font-medium text-[#191716] dark:text-[#F4F1EE]">
-                      <button
-                        type="button"
-                        onClick={() => onViewUserDetails(u.id)}
-                        className="text-left hover:text-[#6B1D2F] dark:hover:text-[#D9B679] hover:underline"
-                      >
-                        {u.name}
-                      </button>
-                    </td>
-                    <td className="py-2.5 px-3.5 text-xs text-[#5E5852] dark:text-[#A19B95]">
-                      {u.email}
-                    </td>
-                    <td className="py-2.5 px-3.5 text-xs font-medium">{u.role}</td>
-                    <td className="py-2.5 px-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md border ${
-                          u.status === 'Active'
-                            ? 'bg-[#EDF9F2] text-[#157347] border-[#BEE7CE] dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]'
-                            : 'bg-[#F5F3F0] text-[#57534E] border-[#DFDAD2] dark:bg-[#24211F] dark:text-[#A8A29E]'
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        <span>{u.status}</span>
-                      </span>
-                    </td>
-                    {showAuditCols && (
-                      <>
-                        <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66]">
-                          {u.createdAt}
-                        </td>
-                        <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66]">
-                          {u.updatedAt}
-                        </td>
-                        <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{u.createdBy}</td>
-                        <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{u.updatedBy}</td>
-                      </>
-                    )}
-                  </tr>
-                ))}
+                      <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => setEditingUser(u)}
+                          className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 dark:text-[#A19B95] dark:hover:bg-[#2A2624]"
+                          aria-label={`Manage ${u.name}`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <span className="h-8 w-8 rounded-full bg-stone-100 dark:bg-[#262220] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center text-xs font-semibold text-stone-700 dark:text-[#E7E2DC] shrink-0">
+                            {getUserInitials(u.name)}
+                          </span>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => onViewUserDetails(u.id)}
+                              className="font-medium text-stone-900 dark:text-[#F4F1EE] text-left hover:text-[#6B1D2F] dark:hover:text-[#D9B679] hover:underline truncate block"
+                            >
+                              {u.name}
+                            </button>
+                            {u.linkedStaffName && (
+                              <span className="text-[11px] text-stone-400 dark:text-[#8E8780]">
+                                Linked staff profile
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-stone-600 dark:text-[#A19B95]">
+                        {u.email}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border ${roleStyle.classes}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${roleStyle.dot}`} />
+                          <span>{u.role}</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isActive}
+                            aria-label={`Toggle ${u.name} active status`}
+                            onClick={() =>
+                              onUpdateUser(u.id, {
+                                status: isActive ? 'Inactive' : 'Active',
+                              })
+                            }
+                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-150 ${
+                              isActive
+                                ? 'bg-emerald-600 dark:bg-emerald-500'
+                                : 'bg-stone-300 dark:bg-[#3A3532]'
+                            }`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-150 ${
+                                isActive ? 'translate-x-4' : 'translate-x-0'
+                              }`}
+                            />
+                          </button>
+                          <span
+                            className={`text-xs font-medium ${
+                              isActive
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-stone-500 dark:text-[#A8A29E]'
+                            }`}
+                          >
+                            {u.status}
+                          </span>
+                        </div>
+                      </td>
+                      {showAuditCols && (
+                        <>
+                          <td className="py-3 px-4 font-mono-tabular text-xs text-stone-500">
+                            {u.createdAt}
+                          </td>
+                          <td className="py-3 px-4 font-mono-tabular text-xs text-stone-500">
+                            {u.updatedAt}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-stone-500">{u.createdBy}</td>
+                          <td className="py-3 px-4 text-xs text-stone-500">{u.updatedBy}</td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-3 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B6661] dark:text-[#A19B95]">
+        <div className="px-4 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600 dark:text-[#A19B95]">
           <div className="tabular-nums">
-            Showing {filtered.length === 0 ? 0 : 1}–{Math.min(pageSize, filtered.length)} of {filtered.length}
+            Showing {filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
+            {Math.min(currentPage * pageSize, filtered.length)} of {filtered.length}
           </div>
-          <label className="flex items-center gap-1.5">
-            <span>Rows</span>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPage(1);
-              }}
-              className="px-2 py-1 rounded border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-            </select>
-          </label>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-1.5">
+              <span>Rows</span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="px-2 py-1 rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] tabular-nums"
+              >
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+            </label>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1 rounded border border-stone-200 dark:border-[#342F2D] disabled:opacity-40"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <span className="px-2 tabular-nums">
+                  {currentPage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1 rounded border border-stone-200 dark:border-[#342F2D] disabled:opacity-40"
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Invite User Modal */}
       {inviteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+        >
           <form
             onSubmit={handleInviteSubmit}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#2C2826] p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-display font-semibold">Invite User</h2>
-              <button type="button" onClick={() => setInviteOpen(false)}>
-                <X className="h-4 w-4 text-[#6B6661]" />
+              <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
+                Invite User
+              </h2>
+              <button type="button" onClick={() => setInviteOpen(false)} aria-label="Close">
+                <X className="h-4 w-4 text-stone-500" />
               </button>
             </div>
             <div className="space-y-3 text-sm">
               <div>
-                <label className="block text-xs font-medium text-[#5E5852] mb-1">Full name *</label>
+                <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                  Full name *
+                </label>
                 <input
                   type="text"
                   required
                   value={invName}
                   onChange={(e) => setInvName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5852] mb-1">Email *</label>
+                <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                  Email *
+                </label>
                 <input
                   type="email"
                   required
                   value={invEmail}
                   onChange={(e) => setInvEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5852] mb-1">Role</label>
+                <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                  Role
+                </label>
                 <select
                   value={invRole}
                   onChange={(e) => setInvRole(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.name}>
@@ -329,13 +564,13 @@ export function UsersPage({
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="px-4 py-2 text-xs rounded-lg border border-[#DDD5CB]"
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
+                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 Send invite
               </button>
@@ -346,24 +581,32 @@ export function UsersPage({
 
       {/* Manage User Modal */}
       {editingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#2C2826] p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-display font-semibold">{editingUser.name}</h2>
-              <button type="button" onClick={() => setEditingUser(null)}>
-                <X className="h-4 w-4 text-[#6B6661]" />
+              <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
+                {editingUser.name}
+              </h2>
+              <button type="button" onClick={() => setEditingUser(null)} aria-label="Close">
+                <X className="h-4 w-4 text-stone-500" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-medium text-[#5E5852] mb-1">Assigned role</label>
+                <label className="block font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                  Assigned role
+                </label>
                 <select
                   value={editingUser.role}
                   onChange={(e) => {
                     onUpdateUser(editingUser.id, { role: e.target.value });
                     setEditingUser({ ...editingUser, role: e.target.value });
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.name}>
@@ -374,7 +617,9 @@ export function UsersPage({
               </div>
 
               <div>
-                <label className="block font-medium text-[#5E5852] mb-1">Account status</label>
+                <label className="block font-medium text-stone-600 dark:text-[#A19B95] mb-1">
+                  Account status
+                </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['Active', 'Inactive'] as const).map((st) => (
                     <button
@@ -384,10 +629,10 @@ export function UsersPage({
                         onUpdateUser(editingUser.id, { status: st });
                         setEditingUser({ ...editingUser, status: st });
                       }}
-                      className={`py-2 rounded-lg border font-medium ${
+                      className={`py-2 rounded-lg border font-medium transition-colors ${
                         editingUser.status === st
                           ? 'bg-[#6B1D2F] text-white border-[#6B1D2F]'
-                          : 'border-[#DDD5CB] dark:border-[#342F2D]'
+                          : 'border-stone-200 dark:border-[#342F2D] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]'
                       }`}
                     >
                       {st}
@@ -403,7 +648,7 @@ export function UsersPage({
                   onViewUserDetails(editingUser.id);
                   setEditingUser(null);
                 }}
-                className="px-3 py-2 text-xs font-medium rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A]"
+                className="px-3 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
               >
                 Open Details
               </button>
@@ -466,6 +711,7 @@ export function UserDetailPage({
     dateFormat === 'relative'
       ? user.joinedRelative || user.createdAt
       : user.createdAt;
+  const roleBadge = getRoleBadgeStyle(user.role);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -475,12 +721,12 @@ export function UserDetailPage({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-[#F2EEE9] dark:hover:bg-[#23201E]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Users</span>
           </button>
-          <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+          <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
             {user.name}
           </h1>
         </div>
@@ -490,7 +736,7 @@ export function UserDetailPage({
             aria-label="Change assigned role"
             value={user.role}
             onChange={(e) => onUpdateUser(user.id, { role: e.target.value })}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
           >
             {roles.map((r) => (
               <option key={r.id} value={r.name}>
@@ -506,40 +752,47 @@ export function UserDetailPage({
                 status: user.status === 'Active' ? 'Inactive' : 'Active',
               })
             }
-            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A]"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
           >
             {user.status === 'Active' ? 'Deactivate' : 'Activate'}
           </button>
         </div>
       </div>
 
-      {/* Primary Identity & Role Card matching Screens 17–22 */}
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-6 space-y-6">
-        <div className="flex flex-wrap items-center gap-4 pb-5 border-b border-[#EFEAE3] dark:border-[#262321]">
-          <div className="h-14 w-14 rounded-full bg-[#EAE7E4] dark:bg-[#2A2524] flex items-center justify-center font-display text-lg font-semibold text-[#191716] dark:text-[#F4F1EE]">
+      {/* Primary Identity & Role Card */}
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-6">
+        <div className="flex flex-wrap items-center gap-4 pb-5 border-b border-stone-100 dark:border-[#262321]">
+          <div className="h-14 w-14 rounded-full bg-stone-100 dark:bg-[#2A2524] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center font-display text-lg font-semibold text-stone-900 dark:text-[#F4F1EE]">
             {initials}
           </div>
           <div>
-            <h2 className="text-lg font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
+            <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               {user.name}
             </h2>
-            <p className="text-sm text-[#6B6661] dark:text-[#A19B95]">{user.email}</p>
+            <p className="text-sm text-stone-500 dark:text-[#A19B95]">{user.email}</p>
           </div>
         </div>
 
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
           <div>
-            <dt className="text-xs font-medium text-[#746D66] dark:text-[#8E8780]">Role</dt>
-            <dd className="mt-1.5 font-medium text-[#191716] dark:text-[#F4F1EE]">{user.role}</dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium text-[#746D66] dark:text-[#8E8780]">Status</dt>
+            <dt className="text-xs font-medium text-stone-500 dark:text-[#8E8780]">Role</dt>
             <dd className="mt-1.5">
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase rounded-md border ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border ${roleBadge.classes}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${roleBadge.dot}`} />
+                <span>{user.role}</span>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-stone-500 dark:text-[#8E8780]">Status</dt>
+            <dd className="mt-1.5">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase rounded-full border ${
                   user.status === 'Active'
-                    ? 'bg-[#EEF5FF] text-[#1D4ED8] border-[#CFE0FF] dark:bg-[#172554]/50 dark:text-[#93C5FD] dark:border-[#1E3A8A]'
-                    : 'bg-[#F5F3F0] text-[#57534E] border-[#DFDAD2] dark:bg-[#24211F] dark:text-[#A8A29E]'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
+                    : 'bg-stone-100 text-stone-600 border-stone-200 dark:bg-[#24211F] dark:text-[#A8A29E] dark:border-[#342F2D]'
                 }`}
               >
                 {user.status.toUpperCase()}
@@ -547,21 +800,20 @@ export function UserDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-[#746D66] dark:text-[#8E8780]">Joined</dt>
-            <dd className="mt-1.5 text-[#191716] dark:text-[#F4F1EE] flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#8E8780]" />
+            <dt className="text-xs font-medium text-stone-500 dark:text-[#8E8780]">Joined</dt>
+            <dd className="mt-1.5 text-stone-900 dark:text-[#F4F1EE] flex items-center gap-1.5 tabular-nums">
+              <Calendar className="h-3.5 w-3.5 text-stone-400" />
               <span>{joinedValue}</span>
             </dd>
           </div>
         </dl>
       </div>
 
-      {/* Contextual Linked Staff + Audit Activity Grid (UI/UX Enhancement) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Connected Staff Profile */}
-        <section className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3">
+      {/* Contextual Linked Staff + Audit Activity Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
+            <div className="flex items-center gap-2 text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
               <UserSquare2 className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
               <span>Linked Staff Profile</span>
             </div>
@@ -575,37 +827,36 @@ export function UserDetailPage({
           </div>
 
           {linkedStaff ? (
-            <div className="rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-[#EDE8E1] dark:border-[#2B2725] p-4 space-y-2 text-xs">
+            <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] p-4 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#6B6661] dark:text-[#A19B95]">Specialization</span>
-                <span className="font-medium text-[#191716] dark:text-[#F4F1EE]">
+                <span className="text-stone-500 dark:text-[#A19B95]">Specialization</span>
+                <span className="font-medium text-stone-900 dark:text-[#F5F5F4]">
                   {linkedStaff.roleTitle}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B6661] dark:text-[#A19B95]">Shift hours</span>
+                <span className="text-stone-500 dark:text-[#A19B95]">Shift hours</span>
                 <span className="tabular-nums">
                   {linkedStaff.hours} · {linkedStaff.offDay}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B6661] dark:text-[#A19B95]">Incentive split</span>
+                <span className="text-stone-500 dark:text-[#A19B95]">Incentive split</span>
                 <span className="font-mono-tabular">
                   {linkedStaff.serviceIncentivePct}% services · {linkedStaff.productIncentivePct}% products
                 </span>
               </div>
             </div>
           ) : (
-            <div className="rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-dashed border-[#DDD5CB] dark:border-[#342F2D] p-4 text-xs text-[#6B6661] dark:text-[#A19B95]">
+            <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-dashed border-stone-300 dark:border-[#342F2D] p-4 text-xs text-stone-500 dark:text-[#A19B95]">
               Administrative or reception login — not assigned as a bookable salon stylist profile.
             </div>
           )}
         </section>
 
-        {/* Recent Audit Events for this User */}
-        <section className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3">
+        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
+            <div className="flex items-center gap-2 text-sm font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               <Activity className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
               <span>Recent Audit Activity</span>
             </div>
@@ -619,22 +870,22 @@ export function UserDetailPage({
           </div>
 
           {userLogs.length === 0 ? (
-            <div className="rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-dashed border-[#DDD5CB] dark:border-[#342F2D] p-4 text-xs text-[#6B6661] dark:text-[#A19B95]">
+            <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-dashed border-stone-300 dark:border-[#342F2D] p-4 text-xs text-stone-500 dark:text-[#A19B95]">
               No state-changing audit events recorded for {user.name} yet.
             </div>
           ) : (
-            <ul className="divide-y divide-[#EFEAE3] dark:divide-[#262321] text-xs">
+            <ul className="divide-y divide-stone-100 dark:divide-[#262321] text-xs">
               {userLogs.slice(0, 4).map((log) => (
-                <li key={log.id} className="py-2 flex items-start justify-between gap-3">
+                <li key={log.id} className="py-2.5 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-medium text-[#191716] dark:text-[#F4F1EE]">
+                    <div className="font-medium text-stone-900 dark:text-[#F4F1EE]">
                       {log.action}
                     </div>
-                    <div className="text-[#6B6661] dark:text-[#A19B95] truncate">
+                    <div className="text-stone-500 dark:text-[#A19B95] truncate">
                       {log.summary || `${log.targetType}: ${log.target}`}
                     </div>
                   </div>
-                  <span className="font-mono-tabular text-[11px] text-[#746D66] shrink-0">
+                  <span className="font-mono-tabular text-[11px] text-stone-400 shrink-0">
                     {log.time}
                   </span>
                 </li>
@@ -665,6 +916,17 @@ const ALL_PERMISSION_OPTIONS = [
   'inventory.record_used',
   'inventory.adjust',
   'audit_log.view',
+];
+
+const MATRIX_CORE_MODULES: { label: string; perm: string }[] = [
+  { label: 'Appointments', perm: 'appointments.write' },
+  { label: 'Clients', perm: 'clients.write' },
+  { label: 'Billing POS', perm: 'billing.create' },
+  { label: 'Refunds', perm: 'billing.refund' },
+  { label: 'Services', perm: 'services.manage' },
+  { label: 'Inventory', perm: 'inventory.adjust' },
+  { label: 'Reminders', perm: 'reminders.send' },
+  { label: 'Audit Log', perm: 'audit_log.view' },
 ];
 
 export function RolesPage({
@@ -700,69 +962,200 @@ export function RolesPage({
     setRDesc('');
   };
 
+  const toggleMatrixPermission = (role: RoleDefinition, perm: string) => {
+    if (role.isSystem) return;
+    const has = role.permissions.includes(perm);
+    const updated = has
+      ? role.permissions.filter((p) => p !== perm)
+      : [...role.permissions, perm];
+    onUpdateRole(role.id, {
+      permissions: updated,
+      permissionsCount: updated.length,
+    });
+  };
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
-            Roles
+          <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
+            Roles &amp; Permissions
           </h1>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
-            Roles are editable bundles of permissions. Permissions themselves are defined in code.
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
+            Roles are editable permission bundles controlling access across desk, operations, and admin modules.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setNewRoleOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white self-start whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white self-start whitespace-nowrap shadow-xs transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New Role</span>
         </button>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] overflow-hidden">
+      {/* Role Matrix Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {roles.map((role) => {
+          const liveMembers = users.filter((u) => u.role === role.name).length;
+          const badge = getRoleBadgeStyle(role.name);
+          return (
+            <div
+              key={role.id}
+              onClick={() => setSelectedRole(role)}
+              className="group cursor-pointer rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex flex-col justify-between gap-4 hover:border-stone-300 dark:hover:border-[#3A3532] transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 border border-stone-200 dark:border-[#2E2A27] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                    >
+                      <Shield className="h-4 w-4" style={{ color: role.colorHex }} />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F4F1EE] truncate">
+                        {role.name}
+                      </h2>
+                      <span
+                        className={`mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full border ${badge.classes}`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+                        <span>{badge.label}</span>
+                      </span>
+                    </div>
+                  </div>
+                  {role.isSystem && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md border border-stone-200 dark:border-[#342F2D] text-stone-500 dark:text-[#A19B95] shrink-0">
+                      <Lock className="h-3 w-3" />
+                      <span>System</span>
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs leading-relaxed text-stone-500 dark:text-[#A19B95]">
+                  {role.description}
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-3 border-t border-stone-100 dark:border-[#262321]">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-stone-500 dark:text-[#A19B95]">
+                    <strong className="font-mono-tabular font-semibold text-stone-900 dark:text-[#F4F1EE]">
+                      {liveMembers}
+                    </strong>{' '}
+                    {liveMembers === 1 ? 'member' : 'members'}
+                  </span>
+                  <span className="font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
+                    {role.permissionsCount} permissions
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#6B1D2F] dark:text-[#D9B679] opacity-80 group-hover:opacity-100">
+                  <span>{role.isSystem ? 'View system bundle' : 'Edit permissions'}</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Role & Capability Matrix Table */}
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
+        <div className="px-5 py-4 border-b border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
+              Permission Matrix
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-[#A19B95]">
+              Click any capability cell for custom roles to toggle access, or click a role row to inspect all {ALL_PERMISSION_OPTIONS.length} keys.
+            </p>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-[#FAF8F6] dark:bg-[#1D1B1A] border-b border-[#E6E0D8] dark:border-[#2B2725] text-xs font-semibold text-[#5E5852] dark:text-[#A19B95]">
-                <th className="py-3 px-4">Name</th>
+              <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
+                <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Description</th>
-                <th className="py-3 px-4 text-right">Members</th>
-                <th className="py-3 px-4 text-right">Permissions</th>
+                {MATRIX_CORE_MODULES.map((mod) => (
+                  <th key={mod.perm} className="py-3 px-2.5 text-center whitespace-nowrap">
+                    {mod.label}
+                  </th>
+                ))}
+                <th className="py-3 px-4 text-right whitespace-nowrap">Members</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Total Perms</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
+            <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
               {roles.map((role) => {
                 const liveMembers = users.filter((u) => u.role === role.name).length;
+                const badge = getRoleBadgeStyle(role.name);
                 return (
                   <tr
                     key={role.id}
                     onClick={() => setSelectedRole(role)}
-                    className="cursor-pointer hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A] transition-colors"
+                    className="cursor-pointer hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A] transition-colors"
                   >
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2">
                         <Shield className="h-4 w-4 shrink-0" style={{ color: role.colorHex }} />
-                        <span className="font-medium text-[#191716] dark:text-[#F4F1EE]">
+                        <span className="font-medium text-stone-900 dark:text-[#F4F1EE]">
                           {role.name}
                         </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full border ${badge.classes}`}
+                        >
+                          {badge.label}
+                        </span>
                         {role.isSystem && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border border-[#DDD5CB] dark:border-[#342F2D] text-[#5E5852] dark:text-[#A19B95]">
-                            <Lock className="h-3 w-3" />
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium rounded border border-stone-200 dark:border-[#342F2D] text-stone-500">
+                            <Lock className="h-2.5 w-2.5" />
                             <span>System</span>
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#5E5852] dark:text-[#A19B95]">
+                    <td className="py-3.5 px-4 text-xs text-stone-500 dark:text-[#A19B95] min-w-[200px] max-w-[260px]">
                       {role.description}
                     </td>
+                    {MATRIX_CORE_MODULES.map((mod) => {
+                      const granted = role.isSystem || role.permissions.includes(mod.perm);
+                      return (
+                        <td
+                          key={mod.perm}
+                          className="py-3.5 px-2.5 text-center"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleMatrixPermission(role, mod.perm);
+                          }}
+                        >
+                          <button
+                            type="button"
+                            disabled={Boolean(role.isSystem)}
+                            title={
+                              role.isSystem
+                                ? 'System Administrator has full access'
+                                : `Toggle ${mod.perm} for ${role.name}`
+                            }
+                            className={`inline-flex h-6 w-6 items-center justify-center rounded-md border text-xs transition-colors ${
+                              granted
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
+                                : 'bg-stone-50 text-stone-300 border-stone-200 dark:bg-[#1D1B1A] dark:text-[#4A4540] dark:border-[#2C2826]'
+                            } ${role.isSystem ? 'cursor-default' : 'hover:border-[#6B1D2F]'}`}
+                          >
+                            {granted ? '✓' : '—'}
+                          </button>
+                        </td>
+                      );
+                    })}
                     <td className="py-3.5 px-4 text-right font-mono-tabular font-medium">
                       {liveMembers}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono-tabular font-medium text-[#6B1D2F] dark:text-[#D9B679]">
+                    <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
                       {role.permissionsCount}
                     </td>
                   </tr>
@@ -775,29 +1168,33 @@ export function RolesPage({
 
       {/* Role Permissions Inspector */}
       {selectedRole && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#2C2826] p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-display font-semibold">
+                <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                   {selectedRole.name} ({selectedRole.permissionsCount} permissions)
                 </h2>
-                <p className="text-xs text-[#6B6661] dark:text-[#A19B95]">
+                <p className="text-xs text-stone-500 dark:text-[#A19B95]">
                   {selectedRole.description}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedRole(null)}>
-                <X className="h-4 w-4 text-[#6B6661]" />
+              <button type="button" onClick={() => setSelectedRole(null)} aria-label="Close">
+                <X className="h-4 w-4 text-stone-500" />
               </button>
             </div>
 
             {selectedRole.isSystem ? (
-              <div className="p-3.5 rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-[#EDE8E1] dark:border-[#2B2725] text-xs space-y-1.5">
-                <div className="font-semibold flex items-center gap-1.5">
+              <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] text-xs space-y-1.5">
+                <div className="font-semibold flex items-center gap-1.5 text-stone-900 dark:text-[#F4F1EE]">
                   <Lock className="h-3.5 w-3.5" />
                   <span>System role is immutable</span>
                 </div>
-                <p className="text-[#6B6661]">
+                <p className="text-stone-500 dark:text-[#A19B95]">
                   Administrator includes all 46 permissions including Salon Setup, Users, and Roles.
                 </p>
               </div>
@@ -808,7 +1205,7 @@ export function RolesPage({
                   return (
                     <label
                       key={perm}
-                      className="flex items-center gap-2 p-2 rounded-lg border border-[#E6E0D8] dark:border-[#2B2725] text-xs cursor-pointer"
+                      className="flex items-center gap-2 p-2 rounded-lg border border-stone-200 dark:border-[#2B2725] text-xs cursor-pointer hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]"
                     >
                       <input
                         type="checkbox"
@@ -850,15 +1247,21 @@ export function RolesPage({
 
       {/* New Role Modal */}
       {newRoleOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+        >
           <form
             onSubmit={handleCreate}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#2C2826] p-6 space-y-4"
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-display font-semibold">New Role</h2>
-              <button type="button" onClick={() => setNewRoleOpen(false)}>
-                <X className="h-4 w-4 text-[#6B6661]" />
+              <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
+                New Role
+              </h2>
+              <button type="button" onClick={() => setNewRoleOpen(false)} aria-label="Close">
+                <X className="h-4 w-4 text-stone-500" />
               </button>
             </div>
             <div className="space-y-3 text-sm">
@@ -868,18 +1271,21 @@ export function RolesPage({
                 placeholder="Role name (e.g. Senior Reception)"
                 value={rName}
                 onChange={(e) => setRName(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               />
               <input
                 type="text"
                 placeholder="Short description"
                 value={rDesc}
                 onChange={(e) => setRDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               />
               <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto p-1 text-xs">
                 {ALL_PERMISSION_OPTIONS.map((perm) => (
-                  <label key={perm} className="flex items-center gap-2 p-1.5 rounded border border-[#E6E0D8] dark:border-[#2B2725]">
+                  <label
+                    key={perm}
+                    className="flex items-center gap-2 p-1.5 rounded-lg border border-stone-200 dark:border-[#2B2725] cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       checked={rPerms.includes(perm)}
@@ -898,7 +1304,7 @@ export function RolesPage({
               <button
                 type="button"
                 onClick={() => setNewRoleOpen(false)}
-                className="px-4 py-2 text-xs rounded-lg border border-[#DDD5CB]"
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
@@ -979,13 +1385,13 @@ export function AuditLogPage({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+          <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
             Audit Log
           </h1>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
             Every state-changing action across the system, captured immutably.
           </p>
         </div>
@@ -993,18 +1399,18 @@ export function AuditLogPage({
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-[#DDD5CB] dark:border-[#342F2D] text-[#191716] dark:text-[#F4F1EE] self-start"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#1D1B1A] self-start"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Export</span>
         </button>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] overflow-hidden">
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-[#FAF8F6] dark:bg-[#1D1B1A] border-b border-[#E6E0D8] dark:border-[#2B2725] text-xs font-semibold text-[#5E5852] dark:text-[#A19B95]">
+              <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
                 <th className="py-3 px-3.5 whitespace-nowrap">Time</th>
                 <th className="py-3 px-3.5">Action</th>
                 <th className="py-3 px-3.5">Category</th>
@@ -1014,23 +1420,29 @@ export function AuditLogPage({
                 <th className="py-3 px-3.5">Result</th>
                 <th className="py-3 px-3.5">Summary</th>
               </tr>
-              <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-[#EFEAE3] dark:border-[#262321]">
-                <th className="py-1.5 px-3.5">
+              <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-stone-200/80 dark:border-[#262321]">
+                <th className="py-2 px-3.5">
                   <input
                     type="text"
                     value={dateFilter}
-                    onChange={(e) => setDateFilter(e.target.value)}
+                    onChange={(e) => {
+                      setDateFilter(e.target.value);
+                      setPage(1);
+                    }}
                     placeholder="Dec 10..."
                     aria-label="Filter by date text"
-                    className="w-28 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="w-28 px-2 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                   />
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-3.5">
                   <select
                     value={actionFilter}
-                    onChange={(e) => setActionFilter(e.target.value)}
+                    onChange={(e) => {
+                      setActionFilter(e.target.value);
+                      setPage(1);
+                    }}
                     aria-label="Filter by action"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="px-2 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                   >
                     <option value="All">All</option>
                     {uniqueActions.map((a) => (
@@ -1040,12 +1452,15 @@ export function AuditLogPage({
                     ))}
                   </select>
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-3.5">
                   <select
                     value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    onChange={(e) => {
+                      setCategoryFilter(e.target.value);
+                      setPage(1);
+                    }}
                     aria-label="Filter by category"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="px-2 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                   >
                     <option value="All">All</option>
                     <option value="login">login</option>
@@ -1055,12 +1470,15 @@ export function AuditLogPage({
                     <option value="other">other</option>
                   </select>
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-3.5">
                   <select
                     value={actorFilter}
-                    onChange={(e) => setActorFilter(e.target.value)}
+                    onChange={(e) => {
+                      setActorFilter(e.target.value);
+                      setPage(1);
+                    }}
                     aria-label="Filter by actor"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514] max-w-[140px]"
+                    className="px-2 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] max-w-[140px]"
                   >
                     <option value="All">All</option>
                     {uniqueActors.map((a) => (
@@ -1070,12 +1488,15 @@ export function AuditLogPage({
                     ))}
                   </select>
                 </th>
-                <th className="py-1.5 px-3.5">
+                <th className="py-2 px-3.5">
                   <select
                     value={targetTypeFilter}
-                    onChange={(e) => setTargetTypeFilter(e.target.value)}
+                    onChange={(e) => {
+                      setTargetTypeFilter(e.target.value);
+                      setPage(1);
+                    }}
                     aria-label="Filter by target type"
-                    className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="px-2 py-1 text-xs font-normal rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                   >
                     <option value="All">All</option>
                     {uniqueTargetTypes.map((t) => (
@@ -1088,21 +1509,47 @@ export function AuditLogPage({
                 <th colSpan={3} />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
-              {paginated.map((entry) => (
-                <tr key={entry.id} className="hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A]">
-                  <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#5E5852] dark:text-[#A19B95] whitespace-nowrap">
+            <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
+              {paginated.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 px-6 text-center">
+                    <p className="text-sm font-medium text-stone-900 dark:text-[#F5F5F4]">
+                      No audit entries match your filters
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500 dark:text-[#A19B95]">
+                      Clear the filters to inspect all recorded workspace events.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDateFilter('');
+                        setActionFilter('All');
+                        setCategoryFilter('All');
+                        setActorFilter('All');
+                        setTargetTypeFilter('All');
+                        setPage(1);
+                      }}
+                      className="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#1D1B1A]"
+                    >
+                      Reset filters
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                paginated.map((entry) => (
+                <tr key={entry.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]">
+                  <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-stone-500 dark:text-[#A19B95] whitespace-nowrap">
                     {entry.time}
                   </td>
-                  <td className="py-2.5 px-3.5 font-medium text-[#191716] dark:text-[#F4F1EE] whitespace-nowrap">
+                  <td className="py-2.5 px-3.5 font-medium text-stone-900 dark:text-[#F4F1EE] whitespace-nowrap">
                     {entry.action}
                   </td>
                   <td className="py-2.5 px-3.5">
-                    <span className="px-2 py-0.5 text-[11px] font-medium rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] text-[#443F3B] dark:text-[#D5CEC7]">
+                    <span className="px-2 py-0.5 text-[11px] font-medium rounded-md border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-700 dark:text-[#D5CEC7]">
                       {entry.category}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#443F3B] dark:text-[#D5CEC7] max-w-[180px] truncate">
+                  <td className="py-2.5 px-3.5 text-xs text-stone-700 dark:text-[#D5CEC7] max-w-[180px] truncate">
                     {(() => {
                       const matched = users.find(
                         (u) =>
@@ -1125,30 +1572,31 @@ export function AuditLogPage({
                     })()}
                   </td>
                   <td className="py-2.5 px-3.5 text-xs whitespace-nowrap">{entry.targetType}</td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#5E5852] dark:text-[#A19B95] max-w-[200px] truncate">
+                  <td className="py-2.5 px-3.5 text-xs text-stone-500 dark:text-[#A19B95] max-w-[200px] truncate">
                     {entry.target}
                   </td>
                   <td className="py-2.5 px-3.5">
                     <span
                       className={`text-xs font-medium ${
                         entry.result === 'success'
-                          ? 'text-[#157347] dark:text-[#6EE7B7]'
-                          : 'text-[#B91C1C] dark:text-[#FCA5A5]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {entry.result}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3.5 text-xs text-[#6B6661] dark:text-[#A19B95] max-w-[260px] truncate">
+                  <td className="py-2.5 px-3.5 text-xs text-stone-500 dark:text-[#A19B95] max-w-[260px] truncate">
                     {entry.summary || '—'}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B6661] dark:text-[#A19B95]">
+        <div className="px-4 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600 dark:text-[#A19B95]">
           <div className="tabular-nums">
             Showing {filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
             {Math.min(currentPage * pageSize, filtered.length)} of {filtered.length}
@@ -1162,16 +1610,40 @@ export function AuditLogPage({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="px-2 py-1 rounded border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-2 py-1 rounded-md border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] tabular-nums"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
                 <option value={50}>50</option>
               </select>
             </label>
-            <span className="tabular-nums">
-              Page {currentPage} of {totalPages}
-            </span>
+            <div className="flex items-center gap-1.5 tabular-nums">
+              {totalPages > 1 && (
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1 rounded border border-stone-200 dark:border-[#342F2D] disabled:opacity-40"
+                  aria-label="Previous audit page"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              {totalPages > 1 && (
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1 rounded border border-stone-200 dark:border-[#342F2D] disabled:opacity-40"
+                  aria-label="Next audit page"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

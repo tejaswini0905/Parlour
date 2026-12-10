@@ -1,17 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  CheckCircle2,
+  Banknote,
   Columns3,
   CreditCard,
+  Download,
+  Eye,
   Info,
-  MoreHorizontal,
+  Minus,
   Plus,
+  Printer,
   Receipt,
   RotateCcw,
+  Search,
+  Smartphone,
   Trash2,
   X,
 } from 'lucide-react';
 import {
+  Appointment,
   BillLineItem,
   BillRecord,
   Client,
@@ -20,6 +26,8 @@ import {
   SalonSetupConfig,
   StaffMember,
 } from '../types';
+import { BillStatusBadge } from '../components/StatusBadge';
+import { formatBillNumber } from '../utils/invoiceFormat';
 
 interface BillingPageProps {
   bills: BillRecord[];
@@ -28,8 +36,22 @@ interface BillingPageProps {
   inventory: InventoryItem[];
   staff: StaffMember[];
   salonSetup: SalonSetupConfig;
-  onCreateBill: (bill: Omit<BillRecord, 'id' | 'billNo' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>) => void;
+  draftAppointment?: Appointment | null;
+  externalOpenNewBill?: boolean;
+  initialSearch?: { query: string; ts: number } | null;
+  onConsumeDraftAppointment?: () => void;
+  onConsumeExternalNewBill?: () => void;
+  onCreateBill: (
+    bill: Omit<BillRecord, 'id' | 'billNo' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>
+  ) => void;
   onRefundBill: (billId: string) => void;
+}
+
+function getClientInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'CL';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function BillingPage({
@@ -39,14 +61,20 @@ export function BillingPage({
   inventory,
   staff,
   salonSetup,
+  draftAppointment,
+  externalOpenNewBill,
+  initialSearch,
+  onConsumeDraftAppointment,
+  onConsumeExternalNewBill,
   onCreateBill,
   onRefundBill,
 }: BillingPageProps) {
   const [activeTab, setActiveTab] = useState<'Bills' | 'New bill'>('Bills');
+  const [quickSearch, setQuickSearch] = useState('');
   const [billNoFilter, setBillNoFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [clientFilter, setClientFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Refunded'>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Pending' | 'Partial' | 'Refunded'>('All');
   const [showAuditCols, setShowAuditCols] = useState(false);
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
@@ -54,32 +82,136 @@ export function BillingPage({
   const [selectedBill, setSelectedBill] = useState<BillRecord | null>(null);
 
   // New Bill Builder State
-  const [posClientName, setPosClientName] = useState(clients[18]?.name || 'Priya Sharma');
-  const [posMobile, setPosMobile] = useState(clients[18]?.mobile || '90000 00001');
-  const [posItems, setPosItems] = useState<BillLineItem[]>([
-    {
-      id: 'li-init',
-      type: 'service',
-      name: 'Haircut & Blow-dry',
-      staffName: 'Ananya Rao',
-      qty: 1,
-      unitPrice: 500,
-    },
-  ]);
+  const defaultClient = clients.find((c) => c.name === 'Priya Sharma') || clients[0];
+  const defaultService = services.find((s) => s.name === 'Haircut & Blow-dry') || services[0];
+  const defaultStaffName = staff[0]?.name || 'Ananya Rao';
+
+  const [linkedAppointmentId, setLinkedAppointmentId] = useState<string | undefined>(undefined);
+  const [posClientName, setPosClientName] = useState(defaultClient?.name || '');
+  const [posMobile, setPosMobile] = useState(defaultClient?.mobile || '');
+  const [posItems, setPosItems] = useState<BillLineItem[]>(() =>
+    defaultService
+      ? [
+          {
+            id: 'li-init',
+            type: 'service',
+            name: defaultService.name,
+            staffName: defaultStaffName,
+            qty: 1,
+            unitPrice: defaultService.price,
+          },
+        ]
+      : []
+  );
+  const [catalogType, setCatalogType] = useState<'service' | 'product'>('service');
+  const [catalogSearch, setCatalogSearch] = useState('');
   const [posDiscountPct, setPosDiscountPct] = useState(0);
   const [posSplitMode, setPosSplitMode] = useState(false);
-  const [posPayPrimary, setPosPayPrimary] = useState(salonSetup.paymentModes[1] || 'UPI');
+  const [posPayPrimary, setPosPayPrimary] = useState(
+    salonSetup.paymentModes[1] || salonSetup.paymentModes[0] || 'UPI'
+  );
   const [posPaySecondary, setPosPaySecondary] = useState(salonSetup.paymentModes[0] || 'Cash');
+  const [posInvoiceStatus, setPosInvoiceStatus] = useState<'Paid' | 'Pending' | 'Partial'>('Paid');
   const [posError, setPosError] = useState('');
+  const [discountCapNotice, setDiscountCapNotice] = useState('');
+
+  useEffect(() => {
+    if (initialSearch?.query) {
+      setActiveTab('Bills');
+      setQuickSearch(initialSearch.query);
+      setPage(1);
+    }
+  }, [initialSearch]);
+
+  useEffect(() => {
+    if (externalOpenNewBill) {
+      setActiveTab('New bill');
+      onConsumeExternalNewBill?.();
+    }
+  }, [externalOpenNewBill, onConsumeExternalNewBill]);
+
+  useEffect(() => {
+    if (!salonSetup.paymentModes.includes(posPayPrimary) && salonSetup.paymentModes[0]) {
+      setPosPayPrimary(salonSetup.paymentModes[0]);
+    }
+    if (!salonSetup.paymentModes.includes(posPaySecondary) && salonSetup.paymentModes[0]) {
+      setPosPaySecondary(salonSetup.paymentModes[0]);
+    }
+  }, [salonSetup.paymentModes, posPayPrimary, posPaySecondary]);
+
+  useEffect(() => {
+    if (posDiscountPct > salonSetup.maxStaffDiscountPct) {
+      setPosDiscountPct(salonSetup.maxStaffDiscountPct);
+      setDiscountCapNotice(
+        `Discount adjusted to ${salonSetup.maxStaffDiscountPct}% max staff limit.`
+      );
+    }
+  }, [salonSetup.maxStaffDiscountPct, posDiscountPct]);
+
+  useEffect(() => {
+    if (!draftAppointment) return;
+    setActiveTab('New bill');
+    setLinkedAppointmentId(draftAppointment.id);
+    setPosClientName(draftAppointment.clientName);
+    setPosMobile(draftAppointment.phone);
+
+    const mappedItems: BillLineItem[] = draftAppointment.services.map((srvName, idx) => {
+      const matched = services.find((s) => s.name === srvName);
+      return {
+        id: `li-apt-${draftAppointment.id}-${idx}-${Date.now()}`,
+        type: 'service',
+        name: srvName,
+        staffName: draftAppointment.stylist || staff[0]?.name || 'Ananya Rao',
+        qty: 1,
+        unitPrice:
+          matched?.price ??
+          Math.round(
+            draftAppointment.estimatedTotal / Math.max(1, draftAppointment.services.length)
+          ),
+      };
+    });
+
+    if (mappedItems.length > 0) {
+      setPosItems(mappedItems);
+    }
+    setPosDiscountPct(0);
+    setPosInvoiceStatus('Paid');
+    setPosError('');
+    onConsumeDraftAppointment?.();
+  }, [draftAppointment, services, staff, onConsumeDraftAppointment]);
 
   const retailProducts = useMemo(
     () => inventory.filter((i) => i.sellingPrice !== null && i.inStock > 0),
     [inventory]
   );
 
+  const filteredCatalogServices = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    if (!q) return services;
+    return services.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
+    );
+  }, [services, catalogSearch]);
+
+  const filteredCatalogProducts = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    if (!q) return retailProducts;
+    return retailProducts.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
+    );
+  }, [retailProducts, catalogSearch]);
+
   const filteredBills = useMemo(() => {
     return bills.filter((b) => {
       if (statusFilter !== 'All' && b.status !== statusFilter) return false;
+      if (quickSearch.trim()) {
+        const q = quickSearch.trim().toLowerCase();
+        const matchesQuick =
+          b.billNo.toLowerCase().includes(q) ||
+          b.clientName.toLowerCase().includes(q) ||
+          b.mobile.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
+        if (!matchesQuick) return false;
+      }
       if (billNoFilter.trim() && !b.billNo.toLowerCase().includes(billNoFilter.trim().toLowerCase())) {
         return false;
       }
@@ -93,7 +225,7 @@ export function BillingPage({
       }
       return true;
     });
-  }, [bills, statusFilter, billNoFilter, dateFilter, clientFilter]);
+  }, [bills, statusFilter, quickSearch, billNoFilter, dateFilter, clientFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredBills.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -107,17 +239,40 @@ export function BillingPage({
     return {
       totalCount: bills.length,
       paidCount: paidBills.length,
+      pendingCount: bills.filter((b) => b.status === 'Pending').length,
+      partialCount: bills.filter((b) => b.status === 'Partial').length,
+      refundedCount: refundedBills.length,
       paidSum,
       refundSum,
     };
   }, [bills]);
+
+  // Live Next Invoice Number Preview from Settings / Salon Setup
+  const nextBillNoPreview = useMemo(() => {
+    let seq = bills.length + 1;
+    let candidate = formatBillNumber(
+      salonSetup.billNumberFormat,
+      seq,
+      salonSetup.reportingYear
+    );
+    while (bills.some((b) => b.billNo === candidate)) {
+      seq += 1;
+      candidate = formatBillNumber(
+        salonSetup.billNumberFormat,
+        seq,
+        salonSetup.reportingYear
+      );
+    }
+    return candidate;
+  }, [bills, salonSetup.billNumberFormat, salonSetup.reportingYear]);
 
   // POS Totals
   const subtotal = useMemo(
     () => posItems.reduce((sum, item) => sum + item.qty * item.unitPrice, 0),
     [posItems]
   );
-  const discountAmount = Math.round((subtotal * posDiscountPct) / 100);
+  const effectiveDiscountPct = Math.min(posDiscountPct, salonSetup.maxStaffDiscountPct);
+  const discountAmount = Math.round((subtotal * effectiveDiscountPct) / 100);
   const taxable = Math.max(0, subtotal - discountAmount);
   const gstAmount = salonSetup.chargeGst ? Math.round(taxable * 0.18 * 100) / 100 : 0;
   const grandTotal = Math.round((taxable + gstAmount) * 100) / 100;
@@ -126,32 +281,105 @@ export function BillingPage({
     if (type === 'service') {
       const srv = services.find((s) => s.name === itemName);
       if (!srv) return;
-      setPosItems((prev) => [
-        ...prev,
-        {
-          id: `li-${Date.now()}-${Math.random()}`,
-          type: 'service',
-          name: srv.name,
-          staffName: staff.find((st) => st.name.startsWith(srv.doneBy[0] || ''))?.name || staff[0]?.name || 'Ananya Rao',
-          qty: 1,
-          unitPrice: srv.price,
-        },
-      ]);
+      setPosItems((prev) => {
+        const existing = prev.find((p) => p.type === 'service' && p.name === srv.name);
+        if (existing) {
+          return prev.map((p) => (p.id === existing.id ? { ...p, qty: p.qty + 1 } : p));
+        }
+        return [
+          ...prev,
+          {
+            id: `li-${Date.now()}-${Math.random()}`,
+            type: 'service',
+            name: srv.name,
+            staffName:
+              staff.find((st) => st.name.startsWith(srv.doneBy[0] || ''))?.name ||
+              staff[0]?.name ||
+              'Ananya Rao',
+            qty: 1,
+            unitPrice: srv.price,
+          },
+        ];
+      });
     } else {
       const prod = retailProducts.find((p) => p.name === itemName);
       if (!prod || prod.sellingPrice === null) return;
-      setPosItems((prev) => [
-        ...prev,
-        {
-          id: `li-${Date.now()}-${Math.random()}`,
-          type: 'product',
-          name: prod.name,
-          staffName: staff[0]?.name || 'Ananya Rao',
-          qty: 1,
-          unitPrice: prod.sellingPrice!,
-        },
-      ]);
+      setPosItems((prev) => {
+        const existing = prev.find((p) => p.type === 'product' && p.name === prod.name);
+        if (existing) {
+          return prev.map((p) => (p.id === existing.id ? { ...p, qty: p.qty + 1 } : p));
+        }
+        return [
+          ...prev,
+          {
+            id: `li-${Date.now()}-${Math.random()}`,
+            type: 'product',
+            name: prod.name,
+            staffName: staff[0]?.name || 'Ananya Rao',
+            qty: 1,
+            unitPrice: prod.sellingPrice!,
+          },
+        ];
+      });
     }
+  };
+
+  const handleDownloadReceipt = (bill: BillRecord) => {
+    const activeGstin = bill.gstin ?? salonSetup.gstin;
+    const isGstApplied = bill.gstApplied ?? salonSetup.chargeGst;
+    const lines = [
+      salonSetup.businessName,
+      salonSetup.invoiceAddress,
+      activeGstin ? `GSTIN: ${activeGstin}` : '',
+      '----------------------------------------',
+      `Invoice: ${bill.billNo}`,
+      `Date:    ${bill.dateLabel}`,
+      `Client:  ${bill.clientName} (${bill.mobile})`,
+      `Status:  ${bill.status}`,
+      `Paid by: ${bill.paidBy}`,
+      '----------------------------------------',
+      ...(bill.items && bill.items.length > 0
+        ? bill.items.map(
+            (it) =>
+              `${it.qty}x ${it.name} (${it.staffName}) - ₹${(it.qty * it.unitPrice).toLocaleString('en-IN')}`
+          )
+        : ['Salon Services & Retail Settlement']),
+      '----------------------------------------',
+      typeof bill.subtotal === 'number'
+        ? `Subtotal: ₹${bill.subtotal.toLocaleString('en-IN')}`
+        : '',
+      bill.discountPct && bill.discountPct > 0
+        ? `Discount (${bill.discountPct}%): -₹${(bill.discountAmount ?? 0).toLocaleString('en-IN')}`
+        : '',
+      isGstApplied
+        ? typeof bill.gstAmount === 'number'
+          ? `GST (18%): ₹${bill.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : 'GST (18%): Included'
+        : 'GST: Exempt (0%)',
+      `Total: ₹${bill.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${bill.billNo.replace(/[^\w-]+/g, '_')}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const resetPosBuilder = () => {
+    setLinkedAppointmentId(undefined);
+    setPosClientName('');
+    setPosMobile('');
+    setPosItems([]);
+    setPosDiscountPct(0);
+    setDiscountCapNotice('');
+    setPosSplitMode(false);
+    setPosInvoiceStatus('Paid');
+    setPosError('');
   };
 
   const handleSaveNewBill = (e: React.FormEvent) => {
@@ -166,7 +394,7 @@ export function BillingPage({
     }
     if (posDiscountPct > salonSetup.maxStaffDiscountPct) {
       setPosError(
-        `Discount exceeds staff limit (${salonSetup.maxStaffDiscountPct}% configured in Salon Setup).`
+        `Discount exceeds staff limit (${salonSetup.maxStaffDiscountPct}% configured in Settings).`
       );
       return;
     }
@@ -183,14 +411,26 @@ export function BillingPage({
       mobile: posMobile.trim(),
       paidBy: paidByLabel,
       total: grandTotal,
-      status: 'Paid',
+      status: posInvoiceStatus,
+      appointmentId: linkedAppointmentId,
       items: posItems,
-      discountPct: posDiscountPct,
+      subtotal,
+      discountPct: effectiveDiscountPct,
+      discountAmount,
+      gstAmount,
       gstApplied: salonSetup.chargeGst,
+      gstin: salonSetup.gstin.trim() || undefined,
     });
 
-    setPosError('');
+    resetPosBuilder();
     setActiveTab('Bills');
+  };
+
+  const renderPaymentIcon = (mode: string) => {
+    const m = mode.toLowerCase();
+    if (m.includes('cash')) return <Banknote className="h-3.5 w-3.5" />;
+    if (m.includes('upi')) return <Smartphone className="h-3.5 w-3.5" />;
+    return <CreditCard className="h-3.5 w-3.5" />;
   };
 
   return (
@@ -199,40 +439,40 @@ export function BillingPage({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
-              Billing
+            <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
+              Billing &amp; POS
             </h1>
             <span
-              title="Every bill is settled immediately. Stock, client history, and staff incentives sync on save."
-              className="text-[#8E8780] cursor-help"
+              title="Every bill settles immediately. Stock, client history, and staff incentives sync on save."
+              className="text-stone-400 cursor-help"
             >
               <Info className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
-            Every bill is fully paid. Stock, client history and staff incentives update when you save.
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
+            Split-screen POS checkout and invoice ledger. Stock, client history, and staff incentives update when you save.
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-xl bg-[#EFEAE3] dark:bg-[#221F1D] border border-[#E2DBD1] dark:border-[#322E2B] self-start">
+        <div className="inline-flex items-center p-1 rounded-xl bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B] self-start">
           <button
             type="button"
             onClick={() => setActiveTab('Bills')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               activeTab === 'Bills'
-                ? 'bg-white dark:bg-[#171514] text-[#191716] dark:text-[#F4F1EE] shadow-xs'
-                : 'text-[#5E5852] dark:text-[#B8B1AA]'
+                ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
+                : 'text-stone-600 dark:text-[#B8B1AA]'
             }`}
           >
-            Bills
+            Past Invoices ({bills.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('New bill')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               activeTab === 'New bill'
                 ? 'bg-[#6B1D2F] text-white dark:bg-[#D9B679] dark:text-[#191716]'
-                : 'text-[#5E5852] dark:text-[#B8B1AA]'
+                : 'text-stone-600 dark:text-[#B8B1AA]'
             }`}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -245,126 +485,181 @@ export function BillingPage({
         <>
           {/* Summary Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="p-4 rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321]">
-              <div className="text-xs text-[#6B6661] dark:text-[#A19B95]">Total collected (ledger)</div>
-              <div className="mt-1 text-xl font-display font-semibold font-mono-tabular text-[#191716] dark:text-[#F4F1EE]">
+            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+              <div className="text-xs text-stone-500 dark:text-[#A19B95]">Total collected (ledger)</div>
+              <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-stone-900 dark:text-[#F5F5F4]">
                 ₹{summary.paidSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>
-            <div className="p-4 rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321]">
-              <div className="text-xs text-[#6B6661] dark:text-[#A19B95]">Paid bills</div>
-              <div className="mt-1 text-xl font-display font-semibold font-mono-tabular text-[#191716] dark:text-[#F4F1EE]">
+            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+              <div className="text-xs text-stone-500 dark:text-[#A19B95]">Paid bills</div>
+              <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-stone-900 dark:text-[#F5F5F4]">
                 {summary.paidCount}
               </div>
             </div>
-            <div className="p-4 rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321]">
-              <div className="text-xs text-[#6B6661] dark:text-[#A19B95]">Refunded</div>
-              <div className="mt-1 text-xl font-display font-semibold font-mono-tabular text-[#B91C1C] dark:text-[#FCA5A5]">
+            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+              <div className="text-xs text-stone-500 dark:text-[#A19B95]">Refunded</div>
+              <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-[#B91C1C] dark:text-[#FCA5A5]">
                 ₹{summary.refundSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>
-            <div className="p-4 rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321]">
-              <div className="text-xs text-[#6B6661] dark:text-[#A19B95]">Active bill format</div>
-              <div className="mt-1 text-sm font-mono-tabular font-medium text-[#6B1D2F] dark:text-[#D9B679] truncate">
+            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+              <div className="text-xs text-stone-500 dark:text-[#A19B95]">Active bill format</div>
+              <div className="mt-1.5 text-sm font-mono-tabular font-medium text-[#6B1D2F] dark:text-[#D9B679] truncate">
                 {salonSetup.billNumberFormat}
+              </div>
+              <div className="mt-0.5 text-[11px] font-mono-tabular text-stone-400 truncate">
+                Next: {nextBillNoPreview}
               </div>
             </div>
           </div>
 
-          {/* Filter & Column Density Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEAE3] dark:bg-[#221F1D] border border-[#E2DBD1] dark:border-[#322E2B]">
-              {(['All', 'Paid', 'Refunded'] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(st);
+          {/* Search & Payment Status Filter Pills */}
+          <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+              <div className="relative flex-1 min-w-[220px] max-w-sm">
+                <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={quickSearch}
+                  onChange={(e) => {
+                    setQuickSearch(e.target.value);
                     setPage(1);
                   }}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    statusFilter === st
-                      ? 'bg-white dark:bg-[#171514] text-[#191716] dark:text-[#F4F1EE] shadow-xs'
-                      : 'text-[#6B6661] dark:text-[#A19B95]'
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
+                  placeholder="Search invoice no., client name or mobile..."
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Payment status filter">
+                {(['All', 'Paid', 'Pending', 'Partial', 'Refunded'] as const).map((st) => {
+                  const active = statusFilter === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setStatusFilter(st);
+                        setPage(1);
+                      }}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
+                          : 'bg-[#F8F7F4] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] border-[#EAE6DF] dark:border-[#322E2B] hover:border-stone-300'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => setShowAuditCols((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] text-[#5E5852] dark:text-[#B8B1AA]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#EAE6DF] dark:border-[#342F2D] bg-[#F8F7F4] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] whitespace-nowrap"
             >
               <Columns3 className="h-3.5 w-3.5" />
               <span>{showAuditCols ? 'Compact columns' : 'Show audit columns'}</span>
             </button>
           </div>
 
-          {/* Bills Table */}
-          <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] overflow-hidden">
+          {/* Past Invoices Table */}
+          <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#FAF8F6] dark:bg-[#1D1B1A] border-b border-[#E6E0D8] dark:border-[#2B2725] text-xs font-semibold text-[#5E5852] dark:text-[#A19B95]">
-                    <th className="py-3 px-3.5 w-14">Action</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Bill no.</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Date</th>
-                    <th className="py-3 px-3.5">Client</th>
-                    <th className="py-3 px-3.5">Mobile</th>
-                    <th className="py-3 px-3.5 whitespace-nowrap">Paid by</th>
-                    <th className="py-3 px-3.5 text-right">Total</th>
-                    <th className="py-3 px-3.5">Status</th>
+                  <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
+                    <th className="py-3 px-4 whitespace-nowrap">Invoice No.</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Date</th>
+                    <th className="py-3 px-4">Client</th>
+                    <th className="py-3 px-4">Mobile</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Paid by</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4">Status</th>
                     {showAuditCols && (
                       <>
-                        <th className="py-3 px-3.5 whitespace-nowrap">Created at</th>
-                        <th className="py-3 px-3.5 whitespace-nowrap">Created by</th>
-                        <th className="py-3 px-3.5 whitespace-nowrap">Updated at</th>
-                        <th className="py-3 px-3.5 whitespace-nowrap">Updated by</th>
+                        <th className="py-3 px-4 whitespace-nowrap">Created at</th>
+                        <th className="py-3 px-4 whitespace-nowrap">Created by</th>
+                        <th className="py-3 px-4 whitespace-nowrap">Updated at</th>
+                        <th className="py-3 px-4 whitespace-nowrap">Updated by</th>
                       </>
                     )}
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Receipt Actions</th>
                   </tr>
-                  <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-[#EFEAE3] dark:border-[#262321]">
-                    <th className="py-1.5 px-3.5" />
-                    <th className="py-1.5 px-3.5">
+                  <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-stone-100 dark:border-[#262321]">
+                    <th className="py-1.5 px-4">
                       <input
                         type="text"
                         value={billNoFilter}
                         onChange={(e) => setBillNoFilter(e.target.value)}
                         placeholder="Bill no..."
                         aria-label="Filter by bill number"
-                        className="w-36 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                        className="w-36 px-2 py-1 text-xs font-normal rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                       />
                     </th>
-                    <th className="py-1.5 px-3.5">
+                    <th className="py-1.5 px-4">
                       <input
                         type="date"
                         value={dateFilter}
                         onChange={(e) => setDateFilter(e.target.value)}
                         aria-label="Filter by date"
-                        className="px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                        className="px-2 py-1 text-xs font-normal rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                       />
                     </th>
-                    <th className="py-1.5 px-3.5">
+                    <th className="py-1.5 px-4">
                       <input
                         type="text"
                         value={clientFilter}
                         onChange={(e) => setClientFilter(e.target.value)}
                         placeholder="Client or mobile..."
                         aria-label="Filter by client"
-                        className="w-36 px-2 py-1 text-xs font-normal rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                        className="w-36 px-2 py-1 text-xs font-normal rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                       />
                     </th>
-                    <th colSpan={showAuditCols ? 8 : 4} />
+                    <th colSpan={showAuditCols ? 9 : 5} />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
+                <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
                   {paginatedBills.length === 0 ? (
                     <tr>
-                      <td colSpan={showAuditCols ? 12 : 8} className="py-10 text-center text-sm text-[#6B6661]">
-                        No bills match the current filter.
+                      <td colSpan={showAuditCols ? 12 : 8} className="py-12 px-6 text-center">
+                        <div className="max-w-sm mx-auto space-y-2.5">
+                          <Receipt className="h-6 w-6 mx-auto text-stone-400" />
+                          <p className="text-sm font-medium text-stone-900 dark:text-[#F5F5F4]">
+                            No bills match the current filters
+                          </p>
+                          <p className="text-xs text-stone-500 dark:text-[#A19B95]">
+                            Clear search or status filters, or create a new POS invoice.
+                          </p>
+                          <div className="flex items-center justify-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuickSearch('');
+                                setBillNoFilter('');
+                                setDateFilter('');
+                                setClientFilter('');
+                                setStatusFilter('All');
+                                setPage(1);
+                              }}
+                              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                            >
+                              Reset filters
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('New bill')}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white hover:bg-[#571625]"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>New bill</span>
+                            </button>
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   ) : (
@@ -372,64 +667,85 @@ export function BillingPage({
                       <tr
                         key={bill.id}
                         onClick={() => setSelectedBill(bill)}
-                        className="cursor-pointer hover:bg-[#FAF8F6] dark:hover:bg-[#1D1B1A] transition-colors"
+                        className="cursor-pointer hover:bg-[#F8F7F4] dark:hover:bg-[#1D1B1A] transition-colors"
                       >
-                        <td className="py-2.5 px-3.5">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedBill(bill);
-                            }}
-                            className="p-1.5 rounded-md text-[#6B6661] hover:bg-[#EFEAE3] dark:hover:bg-[#2A2624]"
-                            aria-label={`Inspect bill ${bill.billNo}`}
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </button>
-                        </td>
-                        <td className="py-2.5 px-3.5 font-mono-tabular text-xs font-medium text-[#6B1D2F] dark:text-[#D9B679] whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-mono-tabular text-xs font-medium text-[#6B1D2F] dark:text-[#D9B679] whitespace-nowrap">
                           {bill.billNo}
                         </td>
-                        <td className="py-2.5 px-3.5 text-xs text-[#5E5852] dark:text-[#A19B95] whitespace-nowrap tabular-nums">
+                        <td className="py-3.5 px-4 text-xs text-stone-500 dark:text-[#A19B95] whitespace-nowrap tabular-nums">
                           {bill.dateLabel}
                         </td>
-                        <td className="py-2.5 px-3.5 font-medium text-[#191716] dark:text-[#F4F1EE] whitespace-nowrap">
-                          {bill.clientName}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <span className="h-7 w-7 rounded-full bg-[#F3ECEE] text-[#6B1D2F] dark:bg-[#2E1A20] dark:text-[#F1D5B0] text-[11px] font-display font-semibold flex items-center justify-center shrink-0">
+                              {getClientInitials(bill.clientName)}
+                            </span>
+                            <span className="font-medium text-stone-900 dark:text-[#F5F5F4]">
+                              {bill.clientName}
+                            </span>
+                          </div>
                         </td>
-                        <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#5E5852] dark:text-[#A19B95] whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 dark:text-[#A19B95] whitespace-nowrap">
                           {bill.mobile}
                         </td>
-                        <td className="py-2.5 px-3.5 text-xs text-[#443F3B] dark:text-[#D5CEC7] whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-xs text-stone-700 dark:text-[#D5CEC7] whitespace-nowrap">
                           {bill.paidBy}
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-mono-tabular font-semibold text-[#191716] dark:text-[#F4F1EE] whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-stone-900 dark:text-[#F5F5F4] whitespace-nowrap">
                           ₹{bill.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </td>
-                        <td className="py-2.5 px-3.5">
-                          {bill.status === 'Paid' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded-md border bg-[#EDF9F2] text-[#157347] border-[#BEE7CE] dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]">
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              <span>Paid</span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded-md border bg-[#FEF2F2] text-[#B91C1C] border-[#FACACA] dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]">
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              <span>Refunded</span>
-                            </span>
-                          )}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <BillStatusBadge status={bill.status} />
                         </td>
                         {showAuditCols && (
                           <>
-                            <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66] whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {bill.createdAt}
                             </td>
-                            <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{bill.createdBy}</td>
-                            <td className="py-2.5 px-3.5 font-mono-tabular text-xs text-[#746D66] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-xs text-stone-500">{bill.createdBy}</td>
+                            <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {bill.updatedAt}
                             </td>
-                            <td className="py-2.5 px-3.5 text-xs text-[#746D66]">{bill.updatedBy}</td>
+                            <td className="py-3.5 px-4 text-xs text-stone-500">{bill.updatedBy}</td>
                           </>
                         )}
+                        <td
+                          className="py-3.5 px-4 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedBill(bill)}
+                              title="View invoice"
+                              aria-label={`View invoice ${bill.billNo}`}
+                              className="p-1.5 rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#A19B95] dark:hover:bg-[#2A2624]"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedBill(bill);
+                                window.setTimeout(() => window.print(), 80);
+                              }}
+                              title="Print receipt"
+                              aria-label={`Print receipt ${bill.billNo}`}
+                              className="p-1.5 rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#A19B95] dark:hover:bg-[#2A2624]"
+                            >
+                              <Printer className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadReceipt(bill)}
+                              title="Download receipt"
+                              aria-label={`Download receipt ${bill.billNo}`}
+                              className="p-1.5 rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#A19B95] dark:hover:bg-[#2A2624]"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))
                   )}
@@ -437,7 +753,7 @@ export function BillingPage({
               </table>
             </div>
 
-            <div className="px-4 py-3 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B6661] dark:text-[#A19B95]">
+            <div className="px-4 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-[#A19B95]">
               <div className="tabular-nums">
                 Showing {filteredBills.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
                 {Math.min(currentPage * pageSize, filteredBills.length)} of {filteredBills.length}
@@ -451,31 +767,72 @@ export function BillingPage({
                       setPageSize(Number(e.target.value));
                       setPage(1);
                     }}
-                    className="px-2 py-1 rounded border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                    className="px-2 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                   >
                     <option value={10}>10</option>
                     <option value={25}>25</option>
                     <option value={50}>50</option>
                   </select>
                 </label>
-                <span className="tabular-nums">
-                  Page {currentPage} of {totalPages}
-                </span>
+                <div className="flex items-center gap-1.5 tabular-nums">
+                  <button
+                    type="button"
+                    disabled={currentPage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="px-2.5 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] disabled:opacity-45"
+                  >
+                    Prev
+                  </button>
+                  <span>
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="px-2.5 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] disabled:opacity-45"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </>
       ) : (
-        /* Interactive POS New Bill Builder */
-        <form onSubmit={handleSaveNewBill} className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-          <div className="lg:col-span-2 space-y-5">
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-4">
-              <h2 className="text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
-                1. Client details
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+        /* Split-Screen POS Invoice Builder */
+        <form onSubmit={handleSaveNewBill} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Client + Quick Selector + Line Items */}
+          <div className="lg:col-span-7 xl:col-span-8 space-y-5">
+            {/* 1. Client Details */}
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                    1. Client details
+                  </h2>
+                  {linkedAppointmentId && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900">
+                      Linked appointment
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-stone-400 hidden sm:inline">
+                    Auto-fills mobile for existing clients
+                  </span>
+                  <button
+                    type="button"
+                    onClick={resetPosBuilder}
+                    className="text-[11px] font-medium text-stone-500 hover:text-[#6B1D2F] dark:text-[#A19B95] dark:hover:text-[#D9B679]"
+                  >
+                    Clear form
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Client name *
                   </label>
                   <input
@@ -490,7 +847,7 @@ export function BillingPage({
                       );
                       if (found) setPosMobile(found.mobile);
                     }}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   />
                   <datalist id="billing-clients-list">
                     {clients.map((c) => (
@@ -499,7 +856,7 @@ export function BillingPage({
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#5E5852] dark:text-[#A19B95] mb-1">
+                  <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Mobile *
                   </label>
                   <input
@@ -507,18 +864,45 @@ export function BillingPage({
                     required
                     value={posMobile}
                     onChange={(e) => setPosMobile(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
-                  2. Services &amp; retail items
+            {/* 2. Fast Service & Product Catalog Selector */}
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                  2. Services &amp; retail line items
                 </h2>
-                <div className="flex flex-wrap gap-2">
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center p-0.5 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B]">
+                    <button
+                      type="button"
+                      onClick={() => setCatalogType('service')}
+                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                        catalogType === 'service'
+                          ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
+                          : 'text-stone-500 dark:text-[#A19B95]'
+                      }`}
+                    >
+                      Services ({services.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCatalogType('product')}
+                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                        catalogType === 'product'
+                          ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
+                          : 'text-stone-500 dark:text-[#A19B95]'
+                      }`}
+                    >
+                      Retail ({retailProducts.length})
+                    </button>
+                  </div>
+
                   <select
                     aria-label="Add service to bill"
                     defaultValue=""
@@ -528,14 +912,14 @@ export function BillingPage({
                         e.target.value = '';
                       }
                     }}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                    className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   >
                     <option value="" disabled>
-                      + Add service...
+                      + Service dropdown...
                     </option>
                     {services.map((s) => (
                       <option key={s.id} value={s.name}>
-                        {s.name} (₹{s.price})
+                        {s.name} (₹{s.price.toLocaleString('en-IN')})
                       </option>
                     ))}
                   </select>
@@ -549,76 +933,243 @@ export function BillingPage({
                         e.target.value = '';
                       }
                     }}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                    className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   >
                     <option value="" disabled>
-                      + Add retail product...
+                      + Product dropdown...
                     </option>
                     {retailProducts.map((p) => (
                       <option key={p.id} value={p.name}>
-                        {p.name} (₹{p.sellingPrice})
+                        {p.name} (₹{(p.sellingPrice ?? 0).toLocaleString('en-IN')})
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              <div className="divide-y divide-[#EFEAE3] dark:divide-[#262321]">
-                {posItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                  >
-                    <div>
-                      <div className="font-medium text-sm text-[#191716] dark:text-[#F4F1EE]">
-                        {item.name}
-                      </div>
-                      <div className="text-[#6B6661] dark:text-[#A19B95] mt-0.5">
-                        {item.type === 'service' ? 'Service' : 'Retail product'} · Staff credit:
-                        <select
-                          value={item.staffName}
-                          onChange={(e) =>
-                            setPosItems((prev) =>
-                              prev.map((p) =>
-                                p.id === item.id ? { ...p, staffName: e.target.value } : p
-                              )
-                            )
-                          }
-                          className="ml-1.5 px-2 py-0.5 rounded border border-[#E2DBD1] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
-                        >
-                          {staff.map((st) => (
-                            <option key={st.id} value={st.name}>
-                              {st.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+              {/* Search & Clickable Quick-Pick Tiles */}
+              <div className="space-y-2.5">
+                <div className="relative">
+                  <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={catalogSearch}
+                    onChange={(e) => setCatalogSearch(e.target.value)}
+                    placeholder={
+                      catalogType === 'service'
+                        ? 'Filter services by name or category...'
+                        : 'Filter retail products by name or brand...'
+                    }
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D]"
+                  />
+                </div>
 
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono-tabular font-semibold text-sm">
-                        ₹{(item.qty * item.unitPrice).toLocaleString('en-IN')}
-                      </span>
+                {catalogType === 'service' && filteredCatalogServices.length === 0 ? (
+                  <div className="py-6 px-4 text-center text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-dashed border-stone-200 dark:border-[#322E2B] space-y-2">
+                    <p className="text-stone-500 dark:text-[#A19B95]">
+                      No services match &ldquo;{catalogSearch}&rdquo;.
+                    </p>
+                    {catalogSearch && (
                       <button
                         type="button"
-                        onClick={() => setPosItems((prev) => prev.filter((p) => p.id !== item.id))}
-                        className="p-1.5 rounded text-[#8E8780] hover:text-[#B91C1C]"
-                        aria-label={`Remove ${item.name}`}
+                        onClick={() => setCatalogSearch('')}
+                        className="px-2.5 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        Clear search
                       </button>
-                    </div>
+                    )}
                   </div>
-                ))}
+                ) : catalogType === 'product' && filteredCatalogProducts.length === 0 ? (
+                  <div className="py-6 px-4 text-center text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-dashed border-stone-200 dark:border-[#322E2B] space-y-2">
+                    <p className="text-stone-500 dark:text-[#A19B95]">
+                      {retailProducts.length === 0
+                        ? 'No in-stock retail products with a selling price are configured.'
+                        : `No retail products match "${catalogSearch}".`}
+                    </p>
+                    {catalogSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setCatalogSearch('')}
+                        className="px-2.5 py-1 rounded border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
+                      >
+                        Clear search
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-0.5">
+                    {catalogType === 'service'
+                      ? filteredCatalogServices.map((srv) => (
+                          <button
+                            key={srv.id}
+                            type="button"
+                            onClick={() => handleAddLineItem('service', srv.name)}
+                            className="text-left p-2.5 rounded-lg border border-stone-200 dark:border-[#2E2A27] bg-[#FAF9F6] dark:bg-[#1D1B1A] hover:border-[#6B1D2F] dark:hover:border-[#D9B679] transition-colors flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-medium text-stone-900 dark:text-[#F5F5F4] truncate">
+                                {srv.name}
+                              </div>
+                              <div className="text-[11px] text-stone-500">
+                                {srv.category} · {srv.durationMin}m
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
+                              + ₹{srv.price.toLocaleString('en-IN')}
+                            </span>
+                          </button>
+                        ))
+                      : filteredCatalogProducts.map((prod) => (
+                          <button
+                            key={prod.id}
+                            type="button"
+                            onClick={() => handleAddLineItem('product', prod.name)}
+                            className="text-left p-2.5 rounded-lg border border-stone-200 dark:border-[#2E2A27] bg-[#FAF9F6] dark:bg-[#1D1B1A] hover:border-[#6B1D2F] dark:hover:border-[#D9B679] transition-colors flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-medium text-stone-900 dark:text-[#F5F5F4] truncate">
+                                {prod.name}
+                              </div>
+                              <div className="text-[11px] text-stone-500 tabular-nums">
+                                {prod.brand} · {prod.inStock} left
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
+                              + ₹{prod.sellingPrice?.toLocaleString('en-IN')}
+                            </span>
+                          </button>
+                        ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Added Cart Line Items */}
+              <div className="pt-3 border-t border-stone-200 dark:border-[#262321]">
+                <div className="flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-[#A19B95] mb-2">
+                  <span>Current Bill Items ({posItems.length})</span>
+                  <span>Unit &amp; Line Total</span>
+                </div>
+
+                {posItems.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-stone-400 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-dashed border-stone-200 dark:border-[#322E2B]">
+                    Select a service or retail product above to add it to this bill.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-stone-100 dark:divide-[#262321]">
+                    {posItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-sm text-stone-900 dark:text-[#F5F5F4]">
+                              {item.name}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-stone-100 text-stone-600 dark:bg-[#23201E] dark:text-[#A8A29E]">
+                              {item.type === 'service' ? 'Service' : 'Retail'}
+                            </span>
+                          </div>
+                          <div className="text-stone-500 dark:text-[#A19B95] mt-1 flex items-center gap-1.5">
+                            <span>Staff credit:</span>
+                            <select
+                              value={item.staffName}
+                              onChange={(e) =>
+                                setPosItems((prev) =>
+                                  prev.map((p) =>
+                                    p.id === item.id ? { ...p, staffName: e.target.value } : p
+                                  )
+                                )
+                              }
+                              className="px-2 py-0.5 rounded border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                            >
+                              {staff.map((st) => (
+                                <option key={st.id} value={st.name}>
+                                  {st.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="inline-flex items-center rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPosItems((prev) =>
+                                  prev.map((p) =>
+                                    p.id === item.id ? { ...p, qty: Math.max(1, p.qty - 1) } : p
+                                  )
+                                )
+                              }
+                              aria-label={`Decrease ${item.name} quantity`}
+                              className="p-1.5 text-stone-500 hover:text-stone-900"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="px-2 font-mono-tabular font-medium text-stone-900 dark:text-[#F5F5F4]">
+                              {item.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPosItems((prev) =>
+                                  prev.map((p) =>
+                                    p.id === item.id ? { ...p, qty: p.qty + 1 } : p
+                                  )
+                                )
+                              }
+                              aria-label={`Increase ${item.name} quantity`}
+                              className="p-1.5 text-stone-500 hover:text-stone-900"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+
+                          <span className="font-mono-tabular font-semibold text-sm text-stone-900 dark:text-[#F5F5F4] min-w-[76px] text-right">
+                            ₹{(item.qty * item.unitPrice).toLocaleString('en-IN')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPosItems((prev) => prev.filter((p) => p.id !== item.id))}
+                            className="p-1.5 rounded text-stone-400 hover:text-[#B91C1C]"
+                            aria-label={`Remove ${item.name}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Right Checkout Summary */}
-          <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-4">
-            <h2 className="text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
-              3. Payment &amp; tax
-            </h2>
+          {/* Right Sticky Invoice Summary Card */}
+          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-stone-100 dark:border-[#262321]">
+              <div className="min-w-0">
+                <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                  3. Invoice Summary
+                </h2>
+                <p className="text-[11px] text-stone-500 dark:text-[#A19B95] truncate">
+                  {posClientName || 'Walk-in Client'} · {posItems.length} items
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono-tabular">
+                  <span className="px-2 py-0.5 rounded bg-[#F3ECEE] text-[#6B1D2F] dark:bg-[#2E1A20] dark:text-[#D9B679] font-medium">
+                    Next: {nextBillNoPreview}
+                  </span>
+                  {salonSetup.gstin.trim() && (
+                    <span className="text-stone-500 dark:text-[#A19B95]">
+                      GSTIN: {salonSetup.gstin.trim().toUpperCase()}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <Receipt className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679] shrink-0 mt-0.5" />
+            </div>
 
             {posError && (
               <div className="p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#2D1517] border border-[#FACACA] text-xs text-[#B91C1C] dark:text-[#FCA5A5]">
@@ -626,45 +1177,91 @@ export function BillingPage({
               </div>
             )}
 
-            <div className="space-y-2.5 text-xs">
+            <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#6B6661] dark:text-[#A19B95]">Subtotal</span>
-                <span className="font-mono-tabular font-medium">₹{subtotal.toLocaleString('en-IN')}</span>
+                <span className="text-stone-500 dark:text-[#A19B95]">Subtotal</span>
+                <span className="font-mono-tabular font-medium text-stone-900 dark:text-[#F5F5F4]">
+                  ₹{subtotal.toLocaleString('en-IN')}
+                </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <label className="text-[#6B6661] dark:text-[#A19B95]">
-                  Discount % (max {salonSetup.maxStaffDiscountPct}%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={posDiscountPct}
-                  onChange={(e) => setPosDiscountPct(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-20 px-2 py-1 text-right rounded border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
-                />
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-stone-500 dark:text-[#A19B95]">
+                    Discount % (max {salonSetup.maxStaffDiscountPct}%)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      max={salonSetup.maxStaffDiscountPct}
+                      value={posDiscountPct}
+                      onChange={(e) => {
+                        const raw = Math.max(0, Number(e.target.value) || 0);
+                        if (raw > salonSetup.maxStaffDiscountPct) {
+                          setPosDiscountPct(salonSetup.maxStaffDiscountPct);
+                          setDiscountCapNotice(
+                            `Capped at ${salonSetup.maxStaffDiscountPct}% max staff discount (Settings).`
+                          );
+                        } else {
+                          setPosDiscountPct(raw);
+                          setDiscountCapNotice('');
+                        }
+                        if (posError.toLowerCase().includes('discount')) {
+                          setPosError('');
+                        }
+                      }}
+                      className="w-16 px-2 py-1 text-right rounded border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                    />
+                    {discountAmount > 0 && (
+                      <span className="font-mono-tabular text-emerald-700 dark:text-emerald-400">
+                        -₹{discountAmount.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {discountCapNotice && (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    {discountCapNotice}
+                  </p>
+                )}
               </div>
 
-              {salonSetup.chargeGst && (
+              {salonSetup.chargeGst ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-[#6B6661] dark:text-[#A19B95]">GST (18%)</span>
-                  <span className="font-mono-tabular">₹{gstAmount.toLocaleString('en-IN')}</span>
+                  <span className="text-stone-500 dark:text-[#A19B95]">
+                    GST / Tax (18%)
+                  </span>
+                  <span className="font-mono-tabular text-stone-900 dark:text-[#F5F5F4]">
+                    ₹{gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <span className="text-stone-400 dark:text-[#78716C]">
+                    GST / Tax (Off in Settings)
+                  </span>
+                  <span className="font-mono-tabular text-stone-400 dark:text-[#78716C]">
+                    ₹0.00
+                  </span>
                 </div>
               )}
 
-              <div className="pt-2.5 border-t border-[#EFEAE3] dark:border-[#262321] flex items-center justify-between text-base font-display font-semibold">
-                <span>Total payable</span>
-                <span className="font-mono-tabular text-[#6B1D2F] dark:text-[#D9B679]">
-                  ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              <div className="pt-3 border-t border-stone-200 dark:border-[#262321] flex items-baseline justify-between">
+                <span className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                  Grand Total
+                </span>
+                <span className="text-3xl font-display font-semibold font-mono-tabular text-[#6B1D2F] dark:text-[#D9B679]">
+                  ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-[#EFEAE3] dark:border-[#262321] text-xs">
+            {/* Payment Mode Pills */}
+            <div className="space-y-3 pt-3 border-t border-stone-100 dark:border-[#262321] text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-medium text-[#5E5852] dark:text-[#A19B95]">Payment mode</span>
-                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <span className="font-medium text-stone-700 dark:text-[#A19B95]">Payment mode</span>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-stone-600 dark:text-[#A19B95]">
                   <input
                     type="checkbox"
                     checked={posSplitMode}
@@ -674,40 +1271,84 @@ export function BillingPage({
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 gap-2">
-                <select
-                  value={posPayPrimary}
-                  onChange={(e) => setPosPayPrimary(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
-                >
-                  {salonSetup.paymentModes.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
+              <div className="flex flex-wrap gap-2">
+                {salonSetup.paymentModes.map((mode) => {
+                  const selected = posPayPrimary === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setPosPayPrimary(mode)}
+                      className={`flex-1 min-w-[82px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-colors ${
+                        selected
+                          ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
+                          : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:border-stone-300'
+                      }`}
+                    >
+                      {renderPaymentIcon(mode)}
+                      <span>{mode}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {posSplitMode && (
+                <div className="space-y-1.5 pt-1">
+                  <span className="block text-[11px] text-stone-500">Secondary split mode</span>
+                  <div className="flex flex-wrap gap-2">
+                    {salonSetup.paymentModes.map((mode) => {
+                      const selected = posPaySecondary === mode;
+                      return (
+                        <button
+                          key={`sec-${mode}`}
+                          type="button"
+                          onClick={() => setPosPaySecondary(mode)}
+                          className={`flex-1 min-w-[82px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                            selected
+                              ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900'
+                              : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#D5CEC7]'
+                          }`}
+                        >
+                          {renderPaymentIcon(mode)}
+                          <span>{mode}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="font-medium text-stone-700 dark:text-[#A19B95]">Invoice status</span>
+                <div className="inline-flex gap-1">
+                  {(['Paid', 'Pending', 'Partial'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setPosInvoiceStatus(st)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                        posInvoiceStatus === st
+                          ? 'bg-stone-900 text-white border-stone-900 dark:bg-[#D9B679] dark:text-stone-900 dark:border-[#D9B679]'
+                          : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-600'
+                      }`}
+                    >
+                      {st}
+                    </button>
                   ))}
-                </select>
-                {posSplitMode && (
-                  <select
-                    value={posPaySecondary}
-                    onChange={(e) => setPosPaySecondary(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
-                  >
-                    {salonSetup.paymentModes.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                </div>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs"
             >
               <CreditCard className="h-4 w-4" />
-              <span>Save &amp; mark paid</span>
+              <span>
+                {posInvoiceStatus === 'Paid'
+                  ? 'Save & mark paid'
+                  : `Save as ${posInvoiceStatus.toLowerCase()}`}
+              </span>
             </button>
           </div>
         </form>
@@ -716,8 +1357,8 @@ export function BillingPage({
       {/* Bill Receipt & Refund Drawer */}
       {selectedBill && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-[#E6E0D8] dark:border-[#262321] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-[#EFEAE3] dark:border-[#262321] flex items-center justify-between">
+          <div className="w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
+            <div className="px-6 py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between">
               <div>
                 <div className="text-xs font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
                   {selectedBill.billNo}
@@ -727,31 +1368,50 @@ export function BillingPage({
               <button
                 type="button"
                 onClick={() => setSelectedBill(null)}
-                className="p-2 rounded-lg text-[#6B6661] hover:bg-[#F2EEE9]"
+                className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                aria-label="Close invoice drawer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="flex-1 p-6 space-y-5 overflow-y-auto text-xs">
-              <div className="rounded-lg bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-[#EDE8E1] dark:border-[#2B2725] p-4 space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-[#6B6661]">Date</span>
+              <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] p-4 space-y-2.5">
+                <div className="flex justify-between items-center">
+                  <span className="text-stone-500">Date</span>
                   <span className="font-medium">{selectedBill.dateLabel}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#6B6661]">Mobile</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-stone-500">Mobile</span>
                   <span className="font-mono-tabular">{selectedBill.mobile}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#6B6661]">Paid by</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-stone-500">Paid by</span>
                   <span className="font-medium">{selectedBill.paidBy}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#6B6661]">Status</span>
-                  <span className="font-semibold">{selectedBill.status}</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-stone-500">Status</span>
+                  <BillStatusBadge status={selectedBill.status} />
                 </div>
-                <div className="pt-2 border-t border-[#E6E0D8] dark:border-[#2B2725] flex justify-between text-sm font-semibold">
+                {typeof selectedBill.discountPct === 'number' && selectedBill.discountPct > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-stone-500">Discount ({selectedBill.discountPct}%)</span>
+                    <span className="font-mono-tabular text-emerald-700 dark:text-emerald-400">
+                      -₹{(selectedBill.discountAmount ?? 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center">
+                  <span className="text-stone-500">GST (18%)</span>
+                  <span className="font-mono-tabular">
+                    {(selectedBill.gstApplied ?? salonSetup.chargeGst)
+                      ? typeof selectedBill.gstAmount === 'number'
+                        ? `₹${selectedBill.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : 'Included'
+                      : 'Exempt (0%)'}
+                  </span>
+                </div>
+                <div className="pt-2.5 border-t border-stone-200 dark:border-[#2B2725] flex justify-between text-sm font-semibold">
                   <span>Invoice Total</span>
                   <span className="font-mono-tabular">
                     ₹{selectedBill.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -761,41 +1421,68 @@ export function BillingPage({
 
               {selectedBill.items && selectedBill.items.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-[#5E5852] mb-2">Line items</h3>
+                  <h3 className="font-semibold text-stone-600 dark:text-[#A19B95] mb-2">
+                    Line items
+                  </h3>
                   <ul className="space-y-1.5">
                     {selectedBill.items.map((it) => (
                       <li
                         key={it.id}
-                        className="p-2.5 rounded-lg border border-[#EFEAE3] dark:border-[#2B2725] flex justify-between"
+                        className="p-2.5 rounded-lg border border-stone-200 dark:border-[#2B2725] flex justify-between"
                       >
                         <div>
-                          <div className="font-medium">{it.name}</div>
-                          <div className="text-[11px] text-[#746D66]">{it.staffName}</div>
+                          <div className="font-medium">
+                            {it.qty}x {it.name}
+                          </div>
+                          <div className="text-[11px] text-stone-500">{it.staffName}</div>
                         </div>
-                        <span className="font-mono-tabular">₹{it.unitPrice.toLocaleString('en-IN')}</span>
+                        <span className="font-mono-tabular">
+                          ₹{(it.qty * it.unitPrice).toLocaleString('en-IN')}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              <div className="text-[11px] text-[#746D66] space-y-1">
-                <div>Invoice Header: {salonSetup.businessName} · {salonSetup.invoiceAddress}</div>
-                <div>Created: {selectedBill.createdAt} · by {selectedBill.createdBy}</div>
-                <div>Updated: {selectedBill.updatedAt} · by {selectedBill.updatedBy}</div>
+              <div className="text-[11px] text-stone-400 space-y-1">
+                <div>
+                  Invoice Header: {salonSetup.businessName} · {salonSetup.invoiceAddress}
+                </div>
+                {(selectedBill.gstin || salonSetup.gstin) && (
+                  <div className="font-mono-tabular">
+                    GSTIN: {(selectedBill.gstin || salonSetup.gstin).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  Created: {selectedBill.createdAt} · by {selectedBill.createdBy}
+                </div>
+                <div>
+                  Updated: {selectedBill.updatedAt} · by {selectedBill.updatedBy}
+                </div>
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#EFEAE3] dark:border-[#262321] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514]"
-              >
-                <Receipt className="h-3.5 w-3.5" />
-                <span>Print receipt</span>
-              </button>
-              {selectedBill.status === 'Paid' && (
+            <div className="p-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadReceipt(selectedBill)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download</span>
+                </button>
+              </div>
+              {selectedBill.status !== 'Refunded' && (
                 <button
                   type="button"
                   onClick={() => {

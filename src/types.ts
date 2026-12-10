@@ -19,6 +19,7 @@ export type RouteId =
 export type AppointmentStatus =
   | 'Requested'
   | 'Confirmed'
+  | 'In Progress'
   | 'Completed'
   | 'Cancelled'
   | 'No-show'
@@ -96,6 +97,7 @@ export interface ReminderLog {
   sentAt: string;
   sentLabel: string;
   sentBy: string;
+  channel?: 'WhatsApp' | 'SMS' | 'Email';
 }
 
 export interface SalonService {
@@ -128,6 +130,7 @@ export interface StaffMember {
   serviceIncentivePct: number;
   productIncentivePct: number;
   showOnWebsite?: boolean;
+  phone?: string;
 }
 
 export type RoleName = 'Administrator' | 'Manager' | 'Staff' | 'Reception' | string;
@@ -175,14 +178,19 @@ export interface BillRecord {
   mobile: string;
   paidBy: string;
   total: number;
-  status: 'Paid' | 'Refunded';
+  status: 'Paid' | 'Pending' | 'Partial' | 'Refunded';
+  appointmentId?: string;
   createdAt: string;
   createdBy: string;
   updatedAt: string;
   updatedBy: string;
   items?: BillLineItem[];
   discountPct?: number;
+  discountAmount?: number;
+  subtotal?: number;
+  gstAmount?: number;
   gstApplied?: boolean;
+  gstin?: string;
 }
 
 export interface InventoryItem {
@@ -243,6 +251,11 @@ export interface SalonSetupConfig {
   minNoticeMin: number;
   holdWebsiteRequestsMin: number;
   onlineBookingEnabled: boolean;
+  businessHours?: {
+    open: string;
+    close: string;
+    closedDay: string;
+  };
 }
 
 export interface WebsiteGalleryItem {
@@ -345,7 +358,6 @@ export interface ShortcutDefinition {
 
 export interface AppSettings {
   themeMode: 'light' | 'dark' | 'system';
-  compactMode: boolean;
   dateFormat: 'relative' | 'exact';
   defaultPageSize: 10 | 25 | 50;
   toastNotifications: boolean;

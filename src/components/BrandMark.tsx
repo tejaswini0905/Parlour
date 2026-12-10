@@ -1,39 +1,23 @@
 import { useState } from 'react';
 
 export function BrandCrest({ size = 34 }: { size?: number }) {
+  const sizeClass =
+    size === 42
+      ? 'h-[42px] w-[42px]'
+      : size === 36
+        ? 'h-9 w-9'
+        : size === 32
+          ? 'h-8 w-8'
+          : 'h-[34px] w-[34px]';
+
   return (
-    <svg
+    <img
+      src="/assets/aistudio/logo_1ee55d94.png"
+      alt="The Glaamm Room logo"
       width={size}
       height={size}
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
-      aria-hidden="true"
-    >
-      <circle
-        cx="20"
-        cy="20"
-        r="19"
-        className="fill-[#6B1D2F] stroke-[#C7A163] dark:fill-[#4A121F] dark:stroke-[#D9B679]"
-        strokeWidth="1.25"
-      />
-      <circle
-        cx="20"
-        cy="20"
-        r="15.5"
-        className="stroke-[#C7A163]/45 dark:stroke-[#D9B679]/45"
-        strokeWidth="0.75"
-      />
-      <text
-        x="20"
-        y="24"
-        textAnchor="middle"
-        className="fill-[#FAF5EC] font-serif-brand text-[14px] font-semibold tracking-[0.06em]"
-      >
-        GR
-      </text>
-    </svg>
+      className={`${sizeClass} shrink-0 rounded-full object-cover shadow-xs`}
+    />
   );
 }
 

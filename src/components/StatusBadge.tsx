@@ -1,65 +1,115 @@
 import {
-  AlertTriangle,
   Ban,
   CheckCircle2,
   Clock,
   Eye,
   EyeOff,
   Sparkles,
-  XCircle,
 } from 'lucide-react';
 import { AppointmentStatus, WhatsAppConsent } from '../types';
 
 export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
   const config: Record<
     AppointmentStatus,
-    { classes: string; icon: typeof Clock; label: string }
+    { classes: string; dotClass: string; label: string }
   > = {
     Requested: {
       classes:
-        'bg-[#FEF7EC] text-[#9A5B13] border-[#F3D8B0] dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
-      icon: Clock,
-      label: 'Requested',
+        'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
+      dotClass: 'bg-amber-500 dark:bg-[#F6C478]',
+      label: 'Pending',
     },
     Confirmed: {
       classes:
-        'bg-[#EEF5FF] text-[#1D4ED8] border-[#C7DCFD] dark:bg-[#16233B] dark:text-[#93C5FD] dark:border-[#243B63]',
-      icon: CheckCircle2,
+        'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-[#16233B] dark:text-[#93C5FD] dark:border-[#243B63]',
+      dotClass: 'bg-blue-600 dark:bg-[#93C5FD]',
       label: 'Confirmed',
+    },
+    'In Progress': {
+      classes:
+        'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-[#251A3A] dark:text-[#C4B5FD] dark:border-[#3F2D63]',
+      dotClass: 'bg-violet-600 dark:bg-[#C4B5FD]',
+      label: 'In Progress',
     },
     Completed: {
       classes:
-        'bg-[#EDF9F2] text-[#157347] border-[#BEE7CE] dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
-      icon: CheckCircle2,
+        'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
+      dotClass: 'bg-emerald-600 dark:bg-[#6EE7B7]',
       label: 'Completed',
     },
     Cancelled: {
       classes:
-        'bg-[#F5F3F0] text-[#57534E] border-[#DFDAD2] dark:bg-[#24211F] dark:text-[#A8A29E] dark:border-[#36312E]',
-      icon: XCircle,
+        'bg-stone-100 text-stone-600 border-stone-200 dark:bg-[#24211F] dark:text-[#A8A29E] dark:border-[#36312E]',
+      dotClass: 'bg-stone-400 dark:bg-[#A8A29E]',
       label: 'Cancelled',
     },
     'No-show': {
       classes:
-        'bg-[#FEF2F2] text-[#B91C1C] border-[#FACACA] dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]',
-      icon: Ban,
+        'bg-red-50 text-red-700 border-red-200/80 dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]',
+      dotClass: 'bg-red-600 dark:bg-[#FCA5A5]',
       label: 'No-show',
     },
     Expired: {
       classes:
-        'bg-[#FFF6ED] text-[#B45309] border-[#F6D3AF] dark:bg-[#2D1F12] dark:text-[#FDBA74] dark:border-[#4F351D]',
-      icon: AlertTriangle,
+        'bg-orange-50 text-orange-700 border-orange-200/80 dark:bg-[#2D1F12] dark:text-[#FDBA74] dark:border-[#4F351D]',
+      dotClass: 'bg-orange-500 dark:bg-[#FDBA74]',
       label: 'Expired',
     },
   };
 
-  const { classes, icon: Icon, label } = config[status];
+  const { classes, dotClass, label } = config[status];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 ${classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 ${classes}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function BillStatusBadge({
+  status,
+}: {
+  status: 'Paid' | 'Pending' | 'Partial' | 'Refunded';
+}) {
+  const config: Record<
+    'Paid' | 'Pending' | 'Partial' | 'Refunded',
+    { classes: string; dotClass: string; label: string }
+  > = {
+    Paid: {
+      classes:
+        'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
+      dotClass: 'bg-emerald-600 dark:bg-[#6EE7B7]',
+      label: 'Paid',
+    },
+    Pending: {
+      classes:
+        'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
+      dotClass: 'bg-amber-500 dark:bg-[#F6C478]',
+      label: 'Pending',
+    },
+    Partial: {
+      classes:
+        'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-[#16233B] dark:text-[#93C5FD] dark:border-[#243B63]',
+      dotClass: 'bg-blue-600 dark:bg-[#93C5FD]',
+      label: 'Partial',
+    },
+    Refunded: {
+      classes:
+        'bg-red-50 text-red-700 border-red-200/80 dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]',
+      dotClass: 'bg-red-600 dark:bg-[#FCA5A5]',
+      label: 'Refunded',
+    },
+  };
+
+  const { classes, dotClass, label } = config[status];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 ${classes}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );

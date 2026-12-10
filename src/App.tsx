@@ -30,7 +30,6 @@ import {
   ReminderLog,
   ReminderTemplate,
   RoleDefinition,
-  RoleName,
   RouteId,
   SalonService,
   SalonSetupConfig,
@@ -39,10 +38,11 @@ import {
   UserAccount,
   WebsiteConfig,
 } from './types';
+import { AuthGate, AuthSessionPayload } from './components/AuthGate';
 import { LayoutShell } from './components/LayoutShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { ShortcutsModal, ShortcutsPage } from './pages/ShortcutsPage';
-import { AppointmentsPage } from './pages/AppointmentsPage';
+import { AppointmentPrefill, AppointmentsPage } from './pages/AppointmentsPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -61,6 +61,7 @@ import {
   WebsitePage,
 } from './pages/WorkspaceAdminPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { formatBillNumber } from './utils/invoiceFormat';
 
 const ROUTE_KEY_MAP: Record<string, RouteId> = {
   k: 'shortcuts',
@@ -108,14 +109,54 @@ export default function App() {
     return false;
   });
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const [openCreateAptSignal, setOpenCreateAptSignal] = useState(false);
+  const [openQuickBillSignal, setOpenQuickBillSignal] = useState(false);
+  const [openAddClientSignal, setOpenAddClientSignal] = useState(false);
+  const [prefillNewAptClient, setPrefillNewAptClient] = useState<AppointmentPrefill | null>(null);
+  const [billingDraftApt, setBillingDraftApt] = useState<Appointment | null>(null);
+  const [quickJumpFilter, setQuickJumpFilter] = useState<{
+    route: RouteId;
+    query: string;
+    ts: number;
+  } | null>(null);
   const [pendingChordG, setPendingChordG] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const chordTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const [activeRole, setActiveRole] = useState<RoleName>('Administrator');
-  const [profileName, setProfileName] = useState('Parasharam');
-  const profileEmail = 'parasharam1604@gmail.com';
+  const [authSession, setAuthSession] = useState<{
+    isAuthenticated: boolean;
+    ownerName: string;
+    ownerEmail: string;
+    salonName?: string;
+  }>(() => {
+    try {
+      const raw = localStorage.getItem('tgr_auth_session');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.isAuthenticated === 'boolean') {
+          return {
+            isAuthenticated: parsed.isAuthenticated,
+            ownerName: parsed.ownerName || 'Parashuram',
+            ownerEmail: parsed.ownerEmail || 'parasharam1604@gmail.com',
+            salonName: parsed.salonName,
+          };
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {
+      isAuthenticated: false,
+      ownerName: 'Parashuram',
+      ownerEmail: 'parasharam1604@gmail.com',
+    };
+  });
+
+  const [profileName, setProfileName] = useState(() => authSession.ownerName || 'Parashuram');
+  const [profileEmail, setProfileEmail] = useState(
+    () => authSession.ownerEmail || 'parasharam1604@gmail.com'
+  );
 
   // Operational State
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
@@ -134,7 +175,11 @@ export default function App() {
   const [users, setUsers] = useState<UserAccount[]>(INITIAL_USERS);
   const [roles, setRoles] = useState<RoleDefinition[]>(INITIAL_ROLES);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
-  const [salonSetup, setSalonSetup] = useState<SalonSetupConfig>(INITIAL_SALON_SETUP);
+  const [salonSetup, setSalonSetup] = useState<SalonSetupConfig>(() =>
+    authSession.salonName
+      ? { ...INITIAL_SALON_SETUP, businessName: authSession.salonName }
+      : INITIAL_SALON_SETUP
+  );
   const [websiteConfig, setWebsiteConfig] = useState<WebsiteConfig>(INITIAL_WEBSITE_CONFIG);
 
   const showToast = useCallback(
@@ -217,13 +262,151 @@ export default function App() {
     setSelectedUserId(null);
   }, []);
 
+  const handleQuickJump = useCallback((target: { route: RouteId; query?: string }) => {
+    setActiveRoute(target.route);
+    setSelectedUserId(null);
+    if (target.query && target.query.trim()) {
+      setQuickJumpFilter({ route: target.route, query: target.query.trim(), ts: Date.now() });
+    } else {
+      setQuickJumpFilter(null);
+    }
+  }, []);
+
   const openUserDetails = useCallback((userId: string) => {
     setActiveRoute('users');
     setSelectedUserId(userId);
   }, []);
 
+  const handleOpenNewAppointment = useCallback(() => {
+    setPrefillNewAptClient(null);
+    setActiveRoute('appointments');
+    setSelectedUserId(null);
+    setOpenCreateAptSignal(true);
+  }, []);
+
+  const handleBookAgain = useCallback((client: Client, preferredStylist?: string) => {
+    setPrefillNewAptClient({
+      clientName: client.name,
+      phone: client.mobile,
+      stylist: preferredStylist,
+    });
+    setActiveRoute('appointments');
+    setSelectedUserId(null);
+    setOpenCreateAptSignal(true);
+  }, []);
+
+  const handleConsumeExternalCreate = useCallback(() => {
+    setOpenCreateAptSignal(false);
+    setPrefillNewAptClient(null);
+  }, []);
+
+  const handleOpenQuickBill = useCallback(() => {
+    setActiveRoute('billing');
+    setSelectedUserId(null);
+    setOpenQuickBillSignal(true);
+  }, []);
+
+  const handleConsumeQuickBill = useCallback(() => {
+    setOpenQuickBillSignal(false);
+  }, []);
+
+  const handleOpenAddClient = useCallback(() => {
+    setActiveRoute('clients');
+    setSelectedUserId(null);
+    setOpenAddClientSignal(true);
+  }, []);
+
+  const handleConsumeAddClient = useCallback(() => {
+    setOpenAddClientSignal(false);
+  }, []);
+
+  const handleBillAppointment = useCallback((apt: Appointment) => {
+    setBillingDraftApt(apt);
+    setActiveRoute('billing');
+    setSelectedUserId(null);
+  }, []);
+
+  const handleConsumeBillingDraft = useCallback(() => {
+    setBillingDraftApt(null);
+  }, []);
+
+  const handleAuthLogin = useCallback(
+    (payload: AuthSessionPayload) => {
+      const nextSession = {
+        isAuthenticated: true,
+        ownerName: payload.ownerName,
+        ownerEmail: payload.ownerEmail,
+        salonName: payload.salonName || salonSetup.businessName,
+        rememberMe: payload.rememberMe,
+      };
+      setAuthSession(nextSession);
+      setProfileName(payload.ownerName);
+      setProfileEmail(payload.ownerEmail);
+      if (payload.salonName && payload.salonName.trim()) {
+        setSalonSetup((prev) => ({ ...prev, businessName: payload.salonName!.trim() }));
+      }
+      try {
+        localStorage.setItem('tgr_auth_session', JSON.stringify(nextSession));
+      } catch {
+        // ignore storage errors
+      }
+      setActiveRoute('dashboard');
+      setSelectedUserId(null);
+      setAuditLogs((prev) => [
+        {
+          id: `aud-${Date.now()}-login`,
+          time: formatNowLabel(),
+          actor: payload.ownerName,
+          actorUserId: '6c688fde-09cf-4eb8-a609-b7bf5c7625b6',
+          action: 'Portal Login',
+          category: 'login',
+          targetType: 'Session',
+          target: payload.ownerEmail,
+          result: 'success',
+          summary: `Owner ${payload.ownerName} signed into portal`,
+        },
+        ...prev,
+      ]);
+      showToast(`Welcome back, ${payload.ownerName}.`);
+    },
+    [salonSetup.businessName, showToast]
+  );
+
+  const handleLogout = useCallback(() => {
+    const nextSession = {
+      isAuthenticated: false,
+      ownerName: profileName,
+      ownerEmail: profileEmail,
+      salonName: salonSetup.businessName,
+    };
+    setAuthSession(nextSession);
+    try {
+      localStorage.setItem('tgr_auth_session', JSON.stringify(nextSession));
+    } catch {
+      // ignore storage errors
+    }
+    setAuditLogs((prev) => [
+      {
+        id: `aud-${Date.now()}-logout`,
+        time: formatNowLabel(),
+        actor: profileName,
+        actorUserId: '6c688fde-09cf-4eb8-a609-b7bf5c7625b6',
+        action: 'Portal Logout',
+        category: 'logout',
+        targetType: 'Session',
+        target: profileEmail,
+        result: 'success',
+        summary: `Owner ${profileName} signed out of portal`,
+      },
+      ...prev,
+    ]);
+    setActiveRoute('dashboard');
+    setSelectedUserId(null);
+  }, [profileName, profileEmail, salonSetup.businessName]);
+
   // Global keyboard shortcut engine (?, [, D, and G + key)
   useEffect(() => {
+    if (!authSession.isAuthenticated) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShortcutsModalOpen(false);
@@ -293,7 +476,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pendingChordG, toggleSidebar, toggleTheme, navigateTo]);
+  }, [authSession.isAuthenticated, pendingChordG, toggleSidebar, toggleTheme, navigateTo]);
 
   const appointmentAttentionCount = useMemo(() => {
     const active = appointments.filter(
@@ -317,14 +500,50 @@ export default function App() {
     [roles, users]
   );
 
+  // Walk-in & customer directory sync helper (matches normalized digits)
+  const upsertClientFromContact = useCallback(
+    (name: string, mobile: string, markVisited?: boolean): { clientId: string; isNew: boolean } => {
+      const digits = mobile.replace(/\D/g, '');
+      const existing = clients.find((c) => {
+        const cDigits = c.mobile.replace(/\D/g, '');
+        return (digits && cDigits === digits) || c.name.toLowerCase() === name.trim().toLowerCase();
+      });
+      if (existing) {
+        if (markVisited) {
+          setClients((prev) =>
+            prev.map((c) => (c.id === existing.id ? { ...c, lastVisit: '10 Dec 2026' } : c))
+          );
+        }
+        return { clientId: existing.id, isNew: false };
+      }
+      const newClientId = `cli-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      const created: Client = {
+        id: newClientId,
+        name: name.trim(),
+        mobile: mobile.trim(),
+        gender: salonSetup.genderOptions[0] || 'Female',
+        birthday: '—',
+        whatsapp: 'Agreed',
+        addedDate: 'Dec 10, 2026',
+        lastVisit: markVisited ? '10 Dec 2026' : 'No visits yet',
+      };
+      setClients((prev) => [created, ...prev]);
+      return { clientId: newClientId, isNew: true };
+    },
+    [clients, salonSetup.genderOptions]
+  );
+
   // Appointment handlers
   const handleCreateAppointment = (
     draft: Omit<Appointment, 'id' | 'code' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>
   ) => {
     const nextNum = 10 + appointments.length;
     const code = `APT-00${nextNum}`;
+    const contact = upsertClientFromContact(draft.clientName, draft.phone, false);
     const newApt: Appointment = {
       ...draft,
+      clientId: draft.clientId || contact.clientId,
+      isFirstVisit: contact.isNew ? true : draft.isFirstVisit,
       id: `apt-${Date.now()}`,
       code,
       createdAt: formatNowLabel(),
@@ -342,6 +561,33 @@ export default function App() {
       summary: `Booked ${draft.services.join(' + ')} with ${draft.stylist}`,
     });
     showToast(`Booked ${code} for ${draft.clientName}.`);
+  };
+
+  const handleUpdateAppointment = (id: string, patch: Partial<Appointment>) => {
+    const targetApt = appointments.find((a) => a.id === id);
+    setAppointments((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              ...patch,
+              updatedAt: formatNowLabel(),
+              updatedBy: profileName,
+            }
+          : a
+      )
+    );
+    if (targetApt) {
+      appendAudit({
+        action: 'Appointment Update',
+        category: 'update',
+        targetType: 'Appointment',
+        target: targetApt.code,
+        result: 'success',
+        summary: `Updated booking details for ${patch.clientName || targetApt.clientName}`,
+      });
+      showToast(`${targetApt.code} updated.`);
+    }
   };
 
   const handleUpdateAppointmentStatus = (id: string, status: AppointmentStatus) => {
@@ -383,6 +629,7 @@ export default function App() {
         result: 'success',
         summary: `Removed appointment ${targetApt.code} for ${targetApt.clientName}`,
       });
+      showToast(`Deleted ${targetApt.code}.`);
     }
   };
 
@@ -417,6 +664,7 @@ export default function App() {
         result: 'success',
         summary: `Updated customer profile details`,
       });
+      showToast(`Updated ${patch.name || existing.name}.`);
     }
   };
 
@@ -432,6 +680,7 @@ export default function App() {
         result: 'success',
         summary: `Removed customer ${existing.name}`,
       });
+      showToast(`Removed ${existing.name}.`);
     }
   };
 
@@ -484,6 +733,7 @@ export default function App() {
       result: 'success',
       summary: `Added ${draft.name} (${draft.category}) at ₹${draft.price}`,
     });
+    showToast(`Added service ${draft.name}.`);
   };
 
   const handleUpdateService = (id: string, patch: Partial<SalonService>) => {
@@ -509,6 +759,7 @@ export default function App() {
         result: 'success',
         summary: `Updated service configuration`,
       });
+      showToast(`Updated ${patch.name || existing.name}.`);
     }
   };
 
@@ -524,17 +775,20 @@ export default function App() {
         result: 'success',
         summary: `Deleted service ${existing.name}`,
       });
+      showToast(`Deleted service ${existing.name}.`);
     }
   };
 
   const handleAddCategory = (category: string) => {
     if (!categories.some((c) => c.toLowerCase() === category.toLowerCase())) {
       setCategories((prev) => [...prev, category]);
+      showToast(`Added category "${category}".`);
     }
   };
 
   const handleDeleteCategory = (category: string) => {
     setCategories((prev) => prev.filter((c) => c !== category));
+    showToast(`Removed category "${category}".`);
   };
 
   // Staff handlers
@@ -548,6 +802,7 @@ export default function App() {
       result: 'success',
       summary: `Created staff profile for ${draft.name} (${draft.roleTitle})`,
     });
+    showToast(`Added staff member ${draft.name}.`);
   };
 
   const handleUpdateStaff = (id: string, patch: Partial<StaffMember>) => {
@@ -562,6 +817,7 @@ export default function App() {
         result: 'success',
         summary: `Updated staff profile or login link for ${existing.name}`,
       });
+      showToast(`Updated ${patch.name || existing.name}.`);
     }
   };
 
@@ -577,6 +833,7 @@ export default function App() {
         result: 'success',
         summary: `Removed staff profile ${existing.name}`,
       });
+      showToast(`Removed ${existing.name}.`);
     }
   };
 
@@ -591,6 +848,7 @@ export default function App() {
       result: 'success',
       summary: `Logged ${log.type} WhatsApp reminder (${log.templateName})`,
     });
+    showToast(`Logged ${log.channel || 'WhatsApp'} reminder for ${log.clientName}.`);
   };
 
   const handleSaveTemplate = (tpl: Omit<ReminderTemplate, 'id' | 'updatedAt'>) => {
@@ -606,6 +864,7 @@ export default function App() {
       result: 'success',
       summary: `Saved reminder template "${tpl.name}"`,
     });
+    showToast(`Saved template "${tpl.name}".`);
   };
 
   const handleCreateCampaign = (cmp: Omit<ReminderCampaign, 'id' | 'createdAt'>) => {
@@ -621,17 +880,27 @@ export default function App() {
       result: 'success',
       summary: `Created campaign "${cmp.title}" for ${cmp.recipientCount} clients`,
     });
+    showToast(`Campaign "${cmp.title}" created.`);
   };
 
-  // Billing handlers (Screen 08) — deducts retail product stock & logs audit trail
+  // Billing handlers (Screen 08) — deducts retail product stock, syncs customer visit/appointment, & logs audit trail
   const handleCreateBill = (
     draft: Omit<BillRecord, 'id' | 'billNo' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy'>
   ) => {
-    const nextSeq = String(bills.length + 1).padStart(4, '0');
-    const prefix = salonSetup.billNumberFormat
-      .replace('{FY}', '2026-27')
-      .replace('{SEQ:4}', nextSeq);
-    const billNo = prefix || `DEMO/2026-27/${nextSeq}`;
+    let seq = bills.length + 1;
+    let billNo = formatBillNumber(
+      salonSetup.billNumberFormat,
+      seq,
+      salonSetup.reportingYear
+    );
+    while (bills.some((b) => b.billNo === billNo)) {
+      seq += 1;
+      billNo = formatBillNumber(
+        salonSetup.billNumberFormat,
+        seq,
+        salonSetup.reportingYear
+      );
+    }
     const newBill: BillRecord = {
       ...draft,
       id: `bill-${Date.now()}`,
@@ -642,6 +911,25 @@ export default function App() {
       updatedBy: profileName,
     };
     setBills((prev) => [newBill, ...prev]);
+
+    // Ensure walk-in POS client exists in Customers & update lastVisit
+    upsertClientFromContact(draft.clientName, draft.mobile, true);
+
+    // If billed from an appointment, mark that appointment Completed cleanly
+    if (draft.appointmentId) {
+      setAppointments((prev) =>
+        prev.map((a) =>
+          a.id === draft.appointmentId
+            ? {
+                ...a,
+                status: 'Completed',
+                updatedAt: formatNowLabel(),
+                updatedBy: profileName,
+              }
+            : a
+        )
+      );
+    }
 
     const productLines = draft.items?.filter((li) => li.type === 'product') ?? [];
     if (productLines.length > 0) {
@@ -945,26 +1233,42 @@ export default function App() {
     [selectedUserId, users]
   );
 
+  if (!authSession.isAuthenticated) {
+    return (
+      <AuthGate
+        defaultSalonName={salonSetup.businessName}
+        defaultOwnerName={profileName}
+        defaultOwnerEmail={profileEmail}
+        onLogin={handleAuthLogin}
+      />
+    );
+  }
+
   return (
     <LayoutShell
       activeRoute={activeRoute}
       onNavigate={navigateTo}
+      onQuickJump={handleQuickJump}
       sidebarCollapsed={sidebarCollapsed}
       onToggleSidebar={toggleSidebar}
       darkMode={darkMode}
       onToggleTheme={toggleTheme}
       onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
+      onOpenNewAppointment={handleOpenNewAppointment}
       appointmentAttentionCount={appointmentAttentionCount}
       lowStockItems={lowStockItems}
+      appointments={appointments}
+      clients={clients}
+      services={services}
+      staff={staff}
+      inventory={inventory}
       pendingChordG={pendingChordG}
       businessName={salonSetup.businessName}
       profileName={profileName}
       profileEmail={profileEmail}
-      activeRole={activeRole}
-      onChangeRole={setActiveRole}
+      onLogout={handleLogout}
       subBreadcrumb={activeRoute === 'users' && selectedUser ? 'Details' : undefined}
       onClearSubBreadcrumb={() => setSelectedUserId(null)}
-      compactMode={appSettings.compactMode}
       toastMessage={toastMessage}
     >
       {activeRoute === 'dashboard' && (
@@ -975,7 +1279,12 @@ export default function App() {
           services={services}
           staff={staff}
           inventory={inventory}
+          campaigns={campaigns}
           onNavigate={navigateTo}
+          onBillAppointment={handleBillAppointment}
+          onOpenNewAppointment={handleOpenNewAppointment}
+          onOpenQuickBill={handleOpenQuickBill}
+          onOpenAddClient={handleOpenAddClient}
         />
       )}
 
@@ -991,9 +1300,15 @@ export default function App() {
           services={services}
           staff={staff}
           categories={categories}
+          externalOpenCreate={openCreateAptSignal}
+          prefillClient={prefillNewAptClient}
+          initialSearch={quickJumpFilter?.route === 'appointments' ? quickJumpFilter : null}
+          onConsumeExternalCreate={handleConsumeExternalCreate}
           onCreateAppointment={handleCreateAppointment}
+          onUpdateAppointment={handleUpdateAppointment}
           onUpdateStatus={handleUpdateAppointmentStatus}
           onDeleteAppointment={handleDeleteAppointment}
+          onBillAppointment={handleBillAppointment}
         />
       )}
 
@@ -1001,11 +1316,17 @@ export default function App() {
         <CustomersPage
           key={`cli-${appSettings.defaultPageSize}`}
           clients={clients}
+          appointments={appointments}
+          bills={bills}
           genderOptions={salonSetup.genderOptions}
+          externalOpenAdd={openAddClientSignal}
+          onConsumeExternalAdd={handleConsumeAddClient}
+          initialSearch={quickJumpFilter?.route === 'clients' ? quickJumpFilter : null}
           onAddClient={handleAddClient}
           onUpdateClient={handleUpdateClient}
           onDeleteClient={handleDeleteClient}
           onImportClients={handleImportClients}
+          onBookAgain={handleBookAgain}
         />
       )}
 
@@ -1015,6 +1336,7 @@ export default function App() {
           templates={templates}
           campaigns={campaigns}
           logs={reminderLogs}
+          appointments={appointments}
           onLogSend={handleLogReminderSend}
           onSaveTemplate={handleSaveTemplate}
           onCreateCampaign={handleCreateCampaign}
@@ -1026,6 +1348,7 @@ export default function App() {
           services={services}
           categories={categories}
           staff={staff}
+          initialSearch={quickJumpFilter?.route === 'services' ? quickJumpFilter : null}
           onAddService={handleAddService}
           onUpdateService={handleUpdateService}
           onDeleteService={handleDeleteService}
@@ -1039,6 +1362,9 @@ export default function App() {
           staff={staff}
           users={users}
           jobTitles={salonSetup.jobTitles}
+          appointments={appointments}
+          bills={bills}
+          initialSearch={quickJumpFilter?.route === 'staff' ? quickJumpFilter : null}
           onAddStaff={handleAddStaff}
           onUpdateStaff={handleUpdateStaff}
           onDeleteStaff={handleDeleteStaff}
@@ -1056,6 +1382,11 @@ export default function App() {
           inventory={inventory}
           staff={staff}
           salonSetup={salonSetup}
+          draftAppointment={billingDraftApt}
+          externalOpenNewBill={openQuickBillSignal}
+          initialSearch={quickJumpFilter?.route === 'billing' ? quickJumpFilter : null}
+          onConsumeDraftAppointment={handleConsumeBillingDraft}
+          onConsumeExternalNewBill={handleConsumeQuickBill}
           onCreateBill={handleCreateBill}
           onRefundBill={handleRefundBill}
         />
@@ -1067,6 +1398,7 @@ export default function App() {
           stockHistory={stockHistory}
           staff={staff}
           salonSetup={salonSetup}
+          initialSearch={quickJumpFilter?.route === 'inventory' ? quickJumpFilter : null}
           onAddProduct={handleAddProduct}
           onAdjustStock={handleAdjustStock}
         />
@@ -1143,7 +1475,9 @@ export default function App() {
       {activeRoute === 'settings' && (
         <SettingsPage
           settings={appSettings}
+          salonSetup={salonSetup}
           onUpdateSettings={handleUpdateSettings}
+          onUpdateSalonSetup={handleUpdateSalonSetup}
           onResetSettings={handleResetSettings}
           onTriggerTestToast={(msg) => showToast(msg)}
           onNavigate={navigateTo}

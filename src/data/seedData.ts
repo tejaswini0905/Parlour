@@ -351,7 +351,7 @@ export const INITIAL_SALON_SETUP: SalonSetupConfig = {
   chargeGst: true,
   gstin: '',
   invoiceAddress: 'Shop 4, Example Plaza, Baner Road, Pune 411045',
-  billNumberFormat: 'ELAN/{FY}/{SEQ:4}',
+  billNumberFormat: 'TGR/{FY}/{SEQ:4}',
   maxStaffDiscountPct: 10,
   paymentModes: ['Cash', 'UPI', 'Card'],
   productCategories: ['Parlour', 'Spa', 'Retail'],
@@ -512,7 +512,6 @@ export const SHORTCUT_LIST: ShortcutDefinition[] = [
 
 export const INITIAL_APP_SETTINGS: AppSettings = {
   themeMode: 'system',
-  compactMode: false,
   dateFormat: 'relative',
   defaultPageSize: 25,
   toastNotifications: true,

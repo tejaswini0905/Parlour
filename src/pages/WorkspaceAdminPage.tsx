@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   ExternalLink,
@@ -13,6 +13,7 @@ import {
   StaffMember,
   WebsiteConfig,
 } from '../types';
+import { formatBillNumber } from '../utils/invoiceFormat';
 
 /* ------------------------- SCREEN 13: PROFILE ------------------------- */
 export function ProfilePage({
@@ -27,6 +28,10 @@ export function ProfilePage({
   const [nameInput, setNameInput] = useState(profileName);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setNameInput(profileName);
+  }, [profileName]);
 
   const initials = (nameInput.trim() || profileName || 'P')[0].toUpperCase();
 
@@ -53,15 +58,15 @@ export function ProfilePage({
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+        <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
           Profile
         </h1>
-        <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
+        <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
           Manage your account details
         </p>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-6 space-y-6">
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#EFEAE3] dark:border-[#262321]">
           <div className="flex items-center gap-5">
             {avatarUrl ? (
@@ -190,26 +195,26 @@ function TagManagerCard({
   };
 
   return (
-    <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3.5">
+    <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3.5">
       <div>
-        <h3 className="text-sm font-display font-semibold text-[#191716] dark:text-[#F4F1EE]">
+        <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
           {title}
         </h3>
-        <p className="text-xs text-[#6B6661] dark:text-[#A19B95] mt-0.5">{description}</p>
+        <p className="text-xs text-stone-500 dark:text-[#A19B95] mt-0.5">{description}</p>
       </div>
 
       <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-[#FAF8F6] dark:bg-[#1D1B1A] border border-[#E2DBD1] dark:border-[#322E2B] text-[#191716] dark:text-[#F4F1EE]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#322E2B] text-stone-900 dark:text-[#F5F5F4]"
           >
             <span>{item}</span>
             <button
               type="button"
               onClick={() => onRemove(item)}
               aria-label={`Remove ${item}`}
-              className="text-[#8E8780] hover:text-[#B91C1C]"
+              className="text-stone-400 hover:text-[#B91C1C]"
             >
               <X className="h-3 w-3" />
             </button>
@@ -223,11 +228,11 @@ function TagManagerCard({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+          className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
         />
         <button
           type="submit"
-          className="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-[#F5F1EC] dark:hover:bg-[#23201E]"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E]"
         >
           {addLabel}
         </button>
@@ -257,21 +262,35 @@ export function SalonSetupPage({
   const [onlineBook, setOnlineBook] = useState(config.onlineBookingEnabled);
   const [savedToast, setSavedToast] = useState('');
 
+  useEffect(() => {
+    setBizName(config.businessName);
+    setChargeGst(config.chargeGst);
+    setGstin(config.gstin);
+    setInvAddr(config.invoiceAddress);
+    setBillFmt(config.billNumberFormat);
+    setMaxDisc(String(config.maxStaffDiscountPct));
+    setSlotStep(config.slotStepMin);
+    setBookDays(String(config.bookUpToDays));
+    setMinNotice(String(config.minNoticeMin));
+    setHoldReq(String(config.holdWebsiteRequestsMin));
+    setOnlineBook(config.onlineBookingEnabled);
+  }, [config]);
+
   const flashSaved = (msg: string) => {
     setSavedToast(msg);
     window.setTimeout(() => setSavedToast(''), 2200);
   };
 
-  const billPreview = billFmt.replace('{FY}', '2026-27').replace('{SEQ:4}', '0001');
+  const billPreview = formatBillNumber(billFmt, 1, config.reportingYear);
 
   return (
     <div className="space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-display font-semibold tracking-tight text-[#191716] dark:text-[#F4F1EE]">
+          <h1 className="text-2xl sm:text-[26px] font-display font-semibold tracking-tight text-stone-900 dark:text-[#F5F5F4]">
             Salon Setup
           </h1>
-          <p className="mt-1 text-sm text-[#6B6661] dark:text-[#A19B95]">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#A19B95]">
             Business rules live here, not in the code. Changes apply immediately.
           </p>
         </div>
@@ -285,7 +304,7 @@ export function SalonSetupPage({
 
       {/* Business Group */}
       <section className="space-y-3">
-        <h2 className="text-sm font-display font-semibold text-[#5E5852] dark:text-[#A19B95]">
+        <h2 className="text-sm font-display font-semibold text-stone-600 dark:text-[#A19B95]">
           Business
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -296,7 +315,7 @@ export function SalonSetupPage({
               onUpdateConfig({ businessName: bizName.trim() }, 'Updated business name');
               flashSaved('Business name saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Business</h3>
@@ -313,7 +332,7 @@ export function SalonSetupPage({
                   type="text"
                   value={bizName}
                   onChange={(e) => setBizName(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 />
                 <button
                   type="submit"
@@ -373,7 +392,7 @@ export function SalonSetupPage({
             }
           />
 
-          <div className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3">
+          <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3">
             <div>
               <h3 className="text-sm font-display font-semibold">Reporting year</h3>
               <p className="text-xs text-[#6B6661] dark:text-[#A19B95]">
@@ -393,7 +412,7 @@ export function SalonSetupPage({
                   );
                   flashSaved('Reporting year updated');
                 }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               >
                 <option value="Financial year (April – March)">Financial year (April – March)</option>
                 <option value="Calendar year (January – December)">
@@ -417,16 +436,16 @@ export function SalonSetupPage({
               onUpdateConfig(
                 {
                   chargeGst,
-                  gstin: gstin.trim(),
+                  gstin: gstin.trim().toUpperCase(),
                   invoiceAddress: invAddr.trim(),
-                  billNumberFormat: billFmt.trim() || 'ELAN/{FY}/{SEQ:4}',
+                  billNumberFormat: billFmt.trim() || 'TGR/{FY}/{SEQ:4}',
                   maxStaffDiscountPct: Math.max(0, Math.min(100, Number(maxDisc) || 0)),
                 },
                 'Saved billing rules'
               );
               flashSaved('Billing rules saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-3.5 text-sm"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3.5 text-sm"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Invoice &amp; tax rules</h3>
@@ -451,7 +470,7 @@ export function SalonSetupPage({
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value)}
                 placeholder="27ABCDE1234F1Z5"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
               />
             </div>
 
@@ -463,7 +482,7 @@ export function SalonSetupPage({
                 rows={2}
                 value={invAddr}
                 onChange={(e) => setInvAddr(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               />
             </div>
 
@@ -473,9 +492,10 @@ export function SalonSetupPage({
               </label>
               <input
                 type="text"
+                placeholder="TGR/{FY}/{SEQ:4}"
                 value={billFmt}
                 onChange={(e) => setBillFmt(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
               />
               <p className="mt-1 text-[11px] text-[#746D66] dark:text-[#8E8780]">
                 First bill this year: <span className="font-mono-tabular">{billPreview}</span> ·
@@ -493,7 +513,7 @@ export function SalonSetupPage({
                 max={100}
                 value={maxDisc}
                 onChange={(e) => setMaxDisc(e.target.value)}
-                className="w-32 px-3 py-2 text-xs rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                className="w-32 px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
               />
             </div>
 
@@ -600,7 +620,7 @@ export function SalonSetupPage({
               );
               flashSaved('Booking rules saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-[#E6E0D8] dark:border-[#262321] p-5 space-y-4 text-xs"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-4 text-xs"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Booking</h3>
@@ -639,7 +659,7 @@ export function SalonSetupPage({
                   min={1}
                   value={bookDays}
                   onChange={(e) => setBookDays(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
                 />
               </div>
               <div>
@@ -651,7 +671,7 @@ export function SalonSetupPage({
                   min={0}
                   value={minNotice}
                   onChange={(e) => setMinNotice(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
                 />
               </div>
               <div>
@@ -663,7 +683,7 @@ export function SalonSetupPage({
                   min={5}
                   value={holdReq}
                   onChange={(e) => setHoldReq(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
                 />
               </div>
             </div>
