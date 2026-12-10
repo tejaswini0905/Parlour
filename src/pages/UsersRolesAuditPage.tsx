@@ -161,7 +161,7 @@ export function UsersPage({
           <button
             type="button"
             onClick={() => setShowAuditCols((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
               showAuditCols
                 ? 'border-[#6B1D2F]/30 bg-[#6B1D2F]/5 text-[#6B1D2F] dark:border-[#D9B679]/40 dark:bg-[#D9B679]/10 dark:text-[#D9B679]'
                 : 'border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#B8B1AA] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]'
@@ -174,7 +174,7 @@ export function UsersPage({
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap shadow-xs transition-colors"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap shadow-xs transition-colors"
           >
             <UserPlus className="h-3.5 w-3.5" />
             <span>Invite User</span>
@@ -184,7 +184,7 @@ export function UsersPage({
 
       {/* Quick Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 flex items-center justify-between">
           <div>
             <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
               Total Accounts
@@ -198,7 +198,7 @@ export function UsersPage({
           </div>
         </div>
 
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 flex items-center justify-between">
           <div>
             <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
               Active Logins
@@ -212,7 +212,7 @@ export function UsersPage({
           </div>
         </div>
 
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex items-center justify-between">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 flex items-center justify-between">
           <div>
             <div className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
               Administrators
@@ -233,11 +233,11 @@ export function UsersPage({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
-                <th className="py-3 px-4 w-14">Action</th>
-                <th className="py-3 px-4">User</th>
-                <th className="py-3 px-4">Email</th>
-                <th className="py-3 px-4">Role & Permission</th>
-                <th className="py-3 px-4">Access Status</th>
+                <th className="py-3 px-4 w-14 whitespace-nowrap">Action</th>
+                <th className="py-3 px-4 whitespace-nowrap">User</th>
+                <th className="py-3 px-4 whitespace-nowrap">Email</th>
+                <th className="py-3 px-4 whitespace-nowrap">Role & Permission</th>
+                <th className="py-3 px-4 whitespace-nowrap">Access Status</th>
                 {showAuditCols && (
                   <>
                     <th className="py-3 px-4 whitespace-nowrap">Created at</th>
@@ -508,7 +508,7 @@ export function UsersPage({
         >
           <form
             onSubmit={handleInviteSubmit}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl"
+            className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
@@ -564,13 +564,13 @@ export function UsersPage({
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 Send invite
               </button>
@@ -586,7 +586,7 @@ export function UsersPage({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl">
+          <div className="w-[95vw] sm:w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                 {editingUser.name}
@@ -648,14 +648,14 @@ export function UsersPage({
                   onViewUserDetails(editingUser.id);
                   setEditingUser(null);
                 }}
-                className="px-3 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
+                className="min-h-[42px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
               >
                 Open Details
               </button>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
               >
                 Done
               </button>
@@ -716,12 +716,12 @@ export function UserDetailPage({
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Header + Back Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E]"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Users</span>
@@ -731,12 +731,12 @@ export function UserDetailPage({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Change assigned role"
             value={user.role}
             onChange={(e) => onUpdateUser(user.id, { role: e.target.value })}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+            className="min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
           >
             {roles.map((r) => (
               <option key={r.id} value={r.name}>
@@ -752,7 +752,7 @@ export function UserDetailPage({
                 status: user.status === 'Active' ? 'Inactive' : 'Active',
               })
             }
-            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
+            className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
           >
             {user.status === 'Active' ? 'Deactivate' : 'Activate'}
           </button>
@@ -760,7 +760,7 @@ export function UserDetailPage({
       </div>
 
       {/* Primary Identity & Role Card */}
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-6">
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center gap-4 pb-5 border-b border-stone-100 dark:border-[#262321]">
           <div className="h-14 w-14 rounded-full bg-stone-100 dark:bg-[#2A2524] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center font-display text-lg font-semibold text-stone-900 dark:text-[#F4F1EE]">
             {initials}
@@ -811,8 +811,8 @@ export function UserDetailPage({
 
       {/* Contextual Linked Staff + Audit Activity Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
-          <div className="flex items-center justify-between">
+        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
               <UserSquare2 className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
               <span>Linked Staff Profile</span>
@@ -828,19 +828,19 @@ export function UserDetailPage({
 
           {linkedStaff ? (
             <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] p-4 space-y-2.5 text-xs">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-stone-500 dark:text-[#A19B95]">Specialization</span>
                 <span className="font-medium text-stone-900 dark:text-[#F5F5F4]">
                   {linkedStaff.roleTitle}
                 </span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-stone-500 dark:text-[#A19B95]">Shift hours</span>
                 <span className="tabular-nums">
                   {linkedStaff.hours} · {linkedStaff.offDay}
                 </span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-stone-500 dark:text-[#A19B95]">Incentive split</span>
                 <span className="font-mono-tabular">
                   {linkedStaff.serviceIncentivePct}% services · {linkedStaff.productIncentivePct}% products
@@ -854,7 +854,7 @@ export function UserDetailPage({
           )}
         </section>
 
-        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+        <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               <Activity className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
@@ -989,7 +989,7 @@ export function RolesPage({
         <button
           type="button"
           onClick={() => setNewRoleOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white self-start whitespace-nowrap shadow-xs transition-colors"
+          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white self-start whitespace-nowrap shadow-xs transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New Role</span>
@@ -1005,7 +1005,7 @@ export function RolesPage({
             <div
               key={role.id}
               onClick={() => setSelectedRole(role)}
-              className="group cursor-pointer rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 flex flex-col justify-between gap-4 hover:border-stone-300 dark:hover:border-[#3A3532] transition-colors"
+              className="group cursor-pointer rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-stone-300 dark:hover:border-[#3A3532] transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -1065,7 +1065,7 @@ export function RolesPage({
 
       {/* Role & Capability Matrix Table */}
       <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
-        <div className="px-5 py-4 border-b border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-4 border-b border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               Permission Matrix
@@ -1079,8 +1079,8 @@ export function RolesPage({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
-                <th className="py-3 px-4">Role</th>
-                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4 whitespace-nowrap">Role</th>
+                <th className="py-3 px-4 whitespace-nowrap">Description</th>
                 {MATRIX_CORE_MODULES.map((mod) => (
                   <th key={mod.perm} className="py-3 px-2.5 text-center whitespace-nowrap">
                     {mod.label}
@@ -1173,7 +1173,7 @@ export function RolesPage({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl">
+          <div className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
@@ -1236,7 +1236,7 @@ export function RolesPage({
               <button
                 type="button"
                 onClick={() => setSelectedRole(null)}
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
               >
                 Close
               </button>
@@ -1254,7 +1254,7 @@ export function RolesPage({
         >
           <form
             onSubmit={handleCreate}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-xl"
+            className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
@@ -1280,7 +1280,7 @@ export function RolesPage({
                 onChange={(e) => setRDesc(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               />
-              <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto p-1 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-1 text-xs">
                 {ALL_PERMISSION_OPTIONS.map((perm) => (
                   <label
                     key={perm}
@@ -1304,13 +1304,13 @@ export function RolesPage({
               <button
                 type="button"
                 onClick={() => setNewRoleOpen(false)}
-                className="px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
+                className="min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] text-white"
               >
                 Create role
               </button>
@@ -1399,7 +1399,7 @@ export function AuditLogPage({
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#1D1B1A] self-start"
+          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#1D1B1A] self-start"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Export</span>
@@ -1412,13 +1412,13 @@ export function AuditLogPage({
             <thead>
               <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-xs font-semibold text-stone-600 dark:text-[#A19B95]">
                 <th className="py-3 px-3.5 whitespace-nowrap">Time</th>
-                <th className="py-3 px-3.5">Action</th>
-                <th className="py-3 px-3.5">Category</th>
-                <th className="py-3 px-3.5">Actor</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Action</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Category</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Actor</th>
                 <th className="py-3 px-3.5 whitespace-nowrap">Target type</th>
-                <th className="py-3 px-3.5">Target</th>
-                <th className="py-3 px-3.5">Result</th>
-                <th className="py-3 px-3.5">Summary</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Target</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Result</th>
+                <th className="py-3 px-3.5 whitespace-nowrap">Summary</th>
               </tr>
               <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-stone-200/80 dark:border-[#262321]">
                 <th className="py-2 px-3.5">

@@ -15,43 +15,43 @@ export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }
   > = {
     Requested: {
       classes:
-        'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
+        'bg-amber-50/90 text-amber-800 ring-1 ring-inset ring-amber-500/25 dark:bg-[#2E2212] dark:text-[#F6C478] dark:ring-amber-400/25',
       dotClass: 'bg-amber-500 dark:bg-[#F6C478]',
       label: 'Pending',
     },
     Confirmed: {
       classes:
-        'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-[#16233B] dark:text-[#93C5FD] dark:border-[#243B63]',
-      dotClass: 'bg-blue-600 dark:bg-[#93C5FD]',
+        'bg-indigo-50/90 text-indigo-700 ring-1 ring-inset ring-indigo-500/25 dark:bg-[#1A1F38] dark:text-[#A5B4FC] dark:ring-indigo-400/25',
+      dotClass: 'bg-indigo-600 dark:bg-[#A5B4FC]',
       label: 'Confirmed',
     },
     'In Progress': {
       classes:
-        'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-[#251A3A] dark:text-[#C4B5FD] dark:border-[#3F2D63]',
-      dotClass: 'bg-violet-600 dark:bg-[#C4B5FD]',
+        'bg-purple-50/90 text-purple-700 ring-1 ring-inset ring-purple-500/25 dark:bg-[#27193B] dark:text-[#D8B4FE] dark:ring-purple-400/25',
+      dotClass: 'bg-purple-600 dark:bg-[#D8B4FE]',
       label: 'In Progress',
     },
     Completed: {
       classes:
-        'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
+        'bg-emerald-50/90 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:bg-[#112A1E] dark:text-[#6EE7B7] dark:ring-emerald-400/25',
       dotClass: 'bg-emerald-600 dark:bg-[#6EE7B7]',
       label: 'Completed',
     },
     Cancelled: {
       classes:
-        'bg-stone-100 text-stone-600 border-stone-200 dark:bg-[#24211F] dark:text-[#A8A29E] dark:border-[#36312E]',
+        'bg-stone-100 text-stone-600 ring-1 ring-inset ring-stone-500/20 dark:bg-[#24211F] dark:text-[#A8A29E] dark:ring-stone-500/25',
       dotClass: 'bg-stone-400 dark:bg-[#A8A29E]',
       label: 'Cancelled',
     },
     'No-show': {
       classes:
-        'bg-red-50 text-red-700 border-red-200/80 dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]',
-      dotClass: 'bg-red-600 dark:bg-[#FCA5A5]',
+        'bg-rose-50/90 text-rose-700 ring-1 ring-inset ring-rose-500/25 dark:bg-[#2E1418] dark:text-[#FDA4AF] dark:ring-rose-400/25',
+      dotClass: 'bg-rose-600 dark:bg-[#FDA4AF]',
       label: 'No-show',
     },
     Expired: {
       classes:
-        'bg-orange-50 text-orange-700 border-orange-200/80 dark:bg-[#2D1F12] dark:text-[#FDBA74] dark:border-[#4F351D]',
+        'bg-orange-50/90 text-orange-700 ring-1 ring-inset ring-orange-500/25 dark:bg-[#2D1F12] dark:text-[#FDBA74] dark:ring-orange-400/25',
       dotClass: 'bg-orange-500 dark:bg-[#FDBA74]',
       label: 'Expired',
     },
@@ -61,7 +61,7 @@ export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 ${classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 ${classes}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
       <span>{label}</span>
@@ -80,26 +80,26 @@ export function BillStatusBadge({
   > = {
     Paid: {
       classes:
-        'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-[#132A1E] dark:text-[#6EE7B7] dark:border-[#1E4732]',
+        'bg-emerald-50/90 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:bg-[#112A1E] dark:text-[#6EE7B7] dark:ring-emerald-400/25',
       dotClass: 'bg-emerald-600 dark:bg-[#6EE7B7]',
       label: 'Paid',
     },
     Pending: {
       classes:
-        'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-[#2E2212] dark:text-[#F6C478] dark:border-[#523B1B]',
+        'bg-amber-50/90 text-amber-800 ring-1 ring-inset ring-amber-500/25 dark:bg-[#2E2212] dark:text-[#F6C478] dark:ring-amber-400/25',
       dotClass: 'bg-amber-500 dark:bg-[#F6C478]',
       label: 'Pending',
     },
     Partial: {
       classes:
-        'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-[#16233B] dark:text-[#93C5FD] dark:border-[#243B63]',
-      dotClass: 'bg-blue-600 dark:bg-[#93C5FD]',
+        'bg-indigo-50/90 text-indigo-700 ring-1 ring-inset ring-indigo-500/25 dark:bg-[#1A1F38] dark:text-[#A5B4FC] dark:ring-indigo-400/25',
+      dotClass: 'bg-indigo-600 dark:bg-[#A5B4FC]',
       label: 'Partial',
     },
     Refunded: {
       classes:
-        'bg-red-50 text-red-700 border-red-200/80 dark:bg-[#2D1517] dark:text-[#FCA5A5] dark:border-[#522427]',
-      dotClass: 'bg-red-600 dark:bg-[#FCA5A5]',
+        'bg-rose-50/90 text-rose-700 ring-1 ring-inset ring-rose-500/25 dark:bg-[#2E1418] dark:text-[#FDA4AF] dark:ring-rose-400/25',
+      dotClass: 'bg-rose-600 dark:bg-[#FDA4AF]',
       label: 'Refunded',
     },
   };
@@ -107,7 +107,7 @@ export function BillStatusBadge({
   const { classes, dotClass, label } = config[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap shrink-0 ${classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 ${classes}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
       <span>{label}</span>
@@ -118,7 +118,7 @@ export function BillStatusBadge({
 export function WhatsAppConsentText({ consent }: { consent: WhatsAppConsent }) {
   if (consent === 'Agreed') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#157347] dark:text-[#6EE7B7] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50/90 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-[#112A1E] dark:text-[#6EE7B7] text-xs font-medium whitespace-nowrap">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Agreed</span>
       </span>
@@ -126,14 +126,14 @@ export function WhatsAppConsentText({ consent }: { consent: WhatsAppConsent }) {
   }
   if (consent === 'No messages') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50/90 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-[#2E1418] dark:text-[#FDA4AF] text-xs font-medium whitespace-nowrap">
         <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>No messages</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-[#6B6661] dark:text-[#A19B95] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 ring-1 ring-inset ring-stone-400/20 dark:bg-[#24211F] dark:text-[#A19B95] text-xs font-medium whitespace-nowrap">
       <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Not agreed</span>
     </span>
@@ -142,12 +142,12 @@ export function WhatsAppConsentText({ consent }: { consent: WhatsAppConsent }) {
 
 export function WebsiteVisibilityState({ visible }: { visible: boolean }) {
   return visible ? (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#157347] dark:text-[#6EE7B7] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50/90 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-[#112A1E] dark:text-[#6EE7B7] text-xs font-medium whitespace-nowrap">
       <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Visible</span>
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6661] dark:text-[#A19B95] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 ring-1 ring-inset ring-stone-400/20 dark:bg-[#24211F] dark:text-[#A19B95] text-xs font-medium whitespace-nowrap">
       <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Hidden</span>
     </span>
@@ -156,7 +156,7 @@ export function WebsiteVisibilityState({ visible }: { visible: boolean }) {
 
 export function NewServiceMarker() {
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9A5B13] dark:text-[#F6C478] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-500/25 dark:bg-[#2E2212] dark:text-[#F6C478] text-[11px] font-semibold whitespace-nowrap">
       <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>New</span>
     </span>

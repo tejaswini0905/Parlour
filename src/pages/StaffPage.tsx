@@ -238,8 +238,8 @@ export function StaffPage({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="relative w-48 sm:w-56">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="relative w-full sm:w-56">
             <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
@@ -247,7 +247,7 @@ export function StaffPage({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search staff or role..."
               aria-label="Search staff"
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
+              className="w-full pl-8 pr-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
             />
           </div>
 
@@ -259,7 +259,7 @@ export function StaffPage({
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] sm:min-h-0 rounded-md text-xs font-medium transition-colors ${
                 viewMode === 'cards'
                   ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
                   : 'text-stone-500 dark:text-[#A19B95]'
@@ -271,7 +271,7 @@ export function StaffPage({
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] sm:min-h-0 rounded-md text-xs font-medium transition-colors ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
                   : 'text-stone-500 dark:text-[#A19B95]'
@@ -285,7 +285,7 @@ export function StaffPage({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add staff</span>
@@ -338,7 +338,7 @@ export function StaffPage({
             return (
               <article
                 key={member.id}
-                className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5"
+                className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5"
               >
                 {/* Card Header */}
                 <div className="flex items-start justify-between gap-3">
@@ -394,7 +394,7 @@ export function StaffPage({
                 </div>
 
                 {/* Commission & Performance Summary Strip */}
-                <div className="grid grid-cols-3 gap-3 p-3.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200/80 dark:border-[#2B2725]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 p-3.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200/80 dark:border-[#2B2725]">
                   <div>
                     <div className="text-[11px] text-stone-500 dark:text-[#8E8780]">Base Salary</div>
                     <div className="mt-0.5 text-sm font-display font-semibold tabular-nums text-stone-900 dark:text-[#F5F5F4]">
@@ -407,7 +407,7 @@ export function StaffPage({
                       {member.serviceIncentivePct}% svc · {member.productIncentivePct}% prod
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <div className="text-[11px] text-stone-500 dark:text-[#8E8780]">Bookings / Est.</div>
                     <div className="mt-0.5 text-xs font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
                       {stat.bookings} · ₹{stat.earnedIncentive.toLocaleString('en-IN')}
@@ -417,9 +417,9 @@ export function StaffPage({
 
                 {/* Schedule & Linked Login Rows */}
                 <dl className="divide-y divide-stone-100 dark:divide-[#262321] text-xs">
-                  <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                     <dt className="text-stone-500 dark:text-[#A19B95]">Shift &amp; Weekly Off</dt>
-                    <dd className="flex items-center gap-2 font-medium text-stone-900 dark:text-[#F5F5F4] tabular-nums">
+                    <dd className="flex flex-wrap items-center gap-2 font-medium text-stone-900 dark:text-[#F5F5F4] tabular-nums">
                       <span>
                         {member.hours} · {member.offDay}
                       </span>
@@ -434,14 +434,14 @@ export function StaffPage({
                     </dd>
                   </div>
 
-                  <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                     <dt className="text-stone-500 dark:text-[#A19B95]">Upcoming Leave</dt>
                     <dd className="text-stone-900 dark:text-[#F5F5F4]">{member.leave}</dd>
                   </div>
 
-                  <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                     <dt className="text-stone-500 dark:text-[#A19B95]">Linked Login</dt>
-                    <dd className="flex items-center gap-2.5">
+                    <dd className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -478,14 +478,14 @@ export function StaffPage({
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                  <th className="py-3 px-6">Staff Member</th>
-                  <th className="py-3 px-4">Specialty</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Schedule</th>
-                  <th className="py-3 px-4 text-right">Base Salary</th>
-                  <th className="py-3 px-4 text-right">Incentive</th>
-                  <th className="py-3 px-6 text-right">Actions</th>
+                  <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Staff Member</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Specialty</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Contact</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Schedule</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Base Salary</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Incentive</th>
+                  <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
@@ -589,9 +589,9 @@ export function StaffPage({
         >
           <form
             onSubmit={handleSave}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between shrink-0">
               <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                 {editingStaff ? `Edit ${editingStaff.name}` : 'Add staff member'}
               </h2>
@@ -604,7 +604,7 @@ export function StaffPage({
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
@@ -668,8 +668,8 @@ export function StaffPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Working hours
                   </label>
@@ -693,7 +693,7 @@ export function StaffPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Base salary (₹/mo)
@@ -748,17 +748,17 @@ export function StaffPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 {editingStaff ? 'Save changes' : 'Add staff'}
               </button>
@@ -770,7 +770,7 @@ export function StaffPage({
       {/* Reassign Login Modal */}
       {reassignTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4">
+          <div className="w-[95vw] sm:w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4">
             <h2 className="text-base font-display font-semibold">
               Change linked login · {reassignTarget.name}
             </h2>
@@ -806,7 +806,7 @@ export function StaffPage({
               <button
                 type="button"
                 onClick={() => setReassignTarget(null)}
-                className="px-3 py-1.5 text-xs rounded-lg border border-stone-200"
+                className="px-3.5 py-2 min-h-[42px] sm:min-h-0 text-xs rounded-lg border border-stone-200"
               >
                 Close
               </button>
@@ -818,7 +818,7 @@ export function StaffPage({
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4">
+          <div className="w-[95vw] sm:w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4">
             <h2 className="text-base font-display font-semibold">Remove {deleteTarget.name}?</h2>
             <p className="text-xs text-stone-500 dark:text-[#A19B95]">
               Their linked user account will remain active in Users, but this staff profile will be removed from booking schedules.
@@ -827,7 +827,7 @@ export function StaffPage({
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-3.5 py-2 text-xs rounded-lg border border-stone-200"
+                className="px-3.5 py-2 min-h-[42px] sm:min-h-0 text-xs rounded-lg border border-stone-200"
               >
                 Cancel
               </button>
@@ -837,7 +837,7 @@ export function StaffPage({
                   onDeleteStaff(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg bg-red-600 text-white"
+                className="px-3.5 py-2 min-h-[42px] sm:min-h-0 text-xs font-medium rounded-lg bg-red-600 text-white"
               >
                 Remove staff
               </button>

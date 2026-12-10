@@ -66,9 +66,9 @@ export function ProfilePage({
         </p>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-6">
+      <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#EFEAE3] dark:border-[#262321]">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 sm:gap-5">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -118,18 +118,18 @@ export function ProfilePage({
           >
             Name
           </label>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
             <input
               id="profile-name-input"
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              className="flex-1 px-3.5 py-2 text-sm rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
+              className="flex-1 min-w-0 px-3.5 py-2 text-sm rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
             />
             <button
               type="submit"
               disabled={nameInput.trim() === profileName || !nameInput.trim()}
-              className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white disabled:opacity-45 transition-opacity"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white disabled:opacity-45 transition-opacity"
             >
               {savedNotice ? 'Saved' : 'Save'}
             </button>
@@ -195,7 +195,7 @@ function TagManagerCard({
   };
 
   return (
-    <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3.5">
+    <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 space-y-3.5">
       <div>
         <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
           {title}
@@ -222,17 +222,17 @@ function TagManagerCard({
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
         <input
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+          className="flex-1 min-w-0 px-3 py-2 sm:py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
         />
         <button
           type="submit"
-          className="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E]"
+          className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-stone-50 dark:hover:bg-[#23201E] shrink-0"
         >
           {addLabel}
         </button>
@@ -315,7 +315,7 @@ export function SalonSetupPage({
               onUpdateConfig({ businessName: bizName.trim() }, 'Updated business name');
               flashSaved('Business name saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 space-y-3"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Business</h3>
@@ -327,16 +327,16 @@ export function SalonSetupPage({
               <label className="block text-xs font-medium text-[#5E5852] mb-1">
                 Business name
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={bizName}
                   onChange={(e) => setBizName(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                  className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white shrink-0"
                 >
                   Save
                 </button>
@@ -392,7 +392,7 @@ export function SalonSetupPage({
             }
           />
 
-          <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3">
+          <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 space-y-3">
             <div>
               <h3 className="text-sm font-display font-semibold">Reporting year</h3>
               <p className="text-xs text-[#6B6661] dark:text-[#A19B95]">
@@ -445,7 +445,7 @@ export function SalonSetupPage({
               );
               flashSaved('Billing rules saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-3.5 text-sm"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 space-y-3.5 text-sm"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Invoice &amp; tax rules</h3>
@@ -513,13 +513,13 @@ export function SalonSetupPage({
                 max={100}
                 value={maxDisc}
                 onChange={(e) => setMaxDisc(e.target.value)}
-                className="w-32 px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+                className="w-full sm:w-32 px-3 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
               />
             </div>
 
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
             >
               Save billing details
             </button>
@@ -620,7 +620,7 @@ export function SalonSetupPage({
               );
               flashSaved('Booking rules saved');
             }}
-            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-5 space-y-4 text-xs"
+            className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-5 space-y-4 text-xs"
           >
             <div>
               <h3 className="text-sm font-display font-semibold">Booking</h3>
@@ -699,7 +699,7 @@ export function SalonSetupPage({
 
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
             >
               Save booking rules
             </button>

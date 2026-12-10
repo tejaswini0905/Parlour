@@ -215,7 +215,7 @@ export function InventoryPage({
               setNoteInput('');
               setActionModal('record-used');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
           >
             <FlaskConical className="h-3.5 w-3.5" />
             <span>Record products used</span>
@@ -229,7 +229,7 @@ export function InventoryPage({
               setNoteInput('');
               setActionModal('adjust');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Adjust</span>
@@ -243,7 +243,7 @@ export function InventoryPage({
               setNoteInput('');
               setActionModal('stock-in');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#23201E] whitespace-nowrap"
           >
             <ArrowDownToLine className="h-3.5 w-3.5" />
             <span>Stock in</span>
@@ -256,7 +256,7 @@ export function InventoryPage({
               setNewUnit(salonSetup.units[2] || salonSetup.units[0] || 'piece');
               setActionModal('add-product');
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add product</span>
@@ -272,7 +272,7 @@ export function InventoryPage({
             setActiveTab('Stock');
             setStockStateFilter('all');
           }}
-          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-6 flex items-center justify-between gap-4 transition-colors ${
+          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-4 sm:p-6 flex items-center justify-between gap-4 transition-colors ${
             stockStateFilter === 'all'
               ? 'border-stone-300 dark:border-[#3D3733]'
               : 'border-stone-200 dark:border-[#292524] hover:border-stone-300'
@@ -300,7 +300,7 @@ export function InventoryPage({
             setActiveTab('Stock');
             setStockStateFilter((prev) => (prev === 'low' ? 'all' : 'low'));
           }}
-          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-6 flex items-center justify-between gap-4 transition-colors ${
+          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-4 sm:p-6 flex items-center justify-between gap-4 transition-colors ${
             stockStateFilter === 'low'
               ? 'border-amber-400 dark:border-amber-700'
               : lowStockCount > 0
@@ -330,7 +330,7 @@ export function InventoryPage({
             setActiveTab('Stock');
             setStockStateFilter((prev) => (prev === 'out' ? 'all' : 'out'));
           }}
-          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-6 flex items-center justify-between gap-4 transition-colors ${
+          className={`text-left rounded-xl bg-white dark:bg-[#171514] border p-4 sm:p-6 flex items-center justify-between gap-4 transition-colors ${
             stockStateFilter === 'out'
               ? 'border-red-400 dark:border-red-700'
               : outOfStockCount > 0
@@ -363,13 +363,13 @@ export function InventoryPage({
 
       {/* Sub-Tabs, Search & Category Filters */}
       <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200/80 dark:border-[#322E2B] self-start">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200/80 dark:border-[#322E2B] self-start overflow-x-auto max-w-full">
           {(['Stock', 'Stock history', 'Products used'] as InventoryTab[]).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 activeTab === tab
                   ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
                   : 'text-stone-600 dark:text-[#B8B1AA] hover:text-stone-900'
@@ -381,7 +381,7 @@ export function InventoryPage({
         </div>
 
         {activeTab === 'Stock' && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-56">
               <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -390,7 +390,7 @@ export function InventoryPage({
                 onChange={(e) => setProductFilter(e.target.value)}
                 placeholder="Search product, SKU, brand..."
                 aria-label="Filter by product"
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                className="w-full pl-8 pr-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
               />
             </div>
 
@@ -400,14 +400,14 @@ export function InventoryPage({
               onChange={(e) => setBrandFilter(e.target.value)}
               placeholder="Brand..."
               aria-label="Filter by brand"
-              className="w-32 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+              className="w-full sm:w-32 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
             />
 
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter by product category"
-              className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+              className="w-full sm:w-auto px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
             >
               <option value="All">All categories</option>
               {salonSetup.productCategories.map((c) => (
@@ -420,7 +420,7 @@ export function InventoryPage({
             <button
               type="button"
               onClick={() => setStockStateFilter((v) => (v === 'low' ? 'all' : 'low'))}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
                 stockStateFilter === 'low'
                   ? 'bg-amber-50 border-amber-300 text-amber-800 dark:bg-[#2D1F12] dark:border-[#4F351D] dark:text-[#FDBA74]'
                   : 'bg-white dark:bg-[#171514] border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#B8B1AA]'
@@ -433,7 +433,7 @@ export function InventoryPage({
             <button
               type="button"
               onClick={() => setShowAuditCols((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-600 dark:text-[#B8B1AA] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-600 dark:text-[#B8B1AA] whitespace-nowrap"
             >
               <Columns3 className="h-3.5 w-3.5" />
               <span>{showAuditCols ? 'Compact columns' : 'Show audit columns'}</span>
@@ -484,12 +484,12 @@ export function InventoryPage({
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                    <th className="py-3 px-6">Product &amp; Stock Level</th>
-                    <th className="py-3 px-4">SKU / Brand</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4 text-right">Unit Price</th>
-                    <th className="py-3 px-4 text-right">Current Stock</th>
-                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Product &amp; Stock Level</th>
+                    <th className="py-3 px-4 whitespace-nowrap">SKU / Brand</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Category</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Unit Price</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Current Stock</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
                     {showAuditCols && (
                       <>
                         <th className="py-3 px-4 whitespace-nowrap">Created at</th>
@@ -498,7 +498,7 @@ export function InventoryPage({
                         <th className="py-3 px-4 whitespace-nowrap">Updated by</th>
                       </>
                     )}
-                    <th className="py-3 px-6 text-right">Action</th>
+                    <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
@@ -516,7 +516,7 @@ export function InventoryPage({
                         key={item.id}
                         className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A] transition-colors"
                       >
-                        <td className="py-3.5 px-6 min-w-[230px]">
+                        <td className="py-3.5 px-4 sm:px-6 min-w-[230px]">
                           <div className="font-medium text-stone-900 dark:text-[#F5F5F4]">
                             {item.name}
                           </div>
@@ -595,14 +595,14 @@ export function InventoryPage({
                             <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {item.createdAt}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-stone-500">{item.createdBy}</td>
+                            <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{item.createdBy}</td>
                             <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {item.updatedAt}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-stone-500">{item.updatedBy}</td>
+                            <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{item.updatedBy}</td>
                           </>
                         )}
-                        <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => {
@@ -623,7 +623,7 @@ export function InventoryPage({
               </table>
             </div>
           )}
-          <div className="px-6 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-xs text-stone-500 dark:text-[#A19B95] tabular-nums">
+          <div className="px-4 sm:px-6 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-xs text-stone-500 dark:text-[#A19B95] tabular-nums">
             Showing {filteredStock.length === 0 ? 0 : 1}–{filteredStock.length} of {filteredStock.length}
           </div>
         </div>
@@ -663,24 +663,24 @@ export function InventoryPage({
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                      <th className="py-3 px-6">Product</th>
-                      <th className="py-3 px-4">Movement</th>
-                      <th className="py-3 px-4 text-right">Quantity</th>
-                      <th className="py-3 px-4">Staff / Note</th>
-                      <th className="py-3 px-6 text-right">Recorded at</th>
+                      <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Product</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Movement</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">Quantity</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Staff / Note</th>
+                      <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Recorded at</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
                     {entries.map((entry) => (
                       <tr key={entry.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]">
-                        <td className="py-3.5 px-6 font-medium text-stone-900 dark:text-[#F5F5F4]">
+                        <td className="py-3.5 px-4 sm:px-6 font-medium text-stone-900 dark:text-[#F5F5F4] whitespace-nowrap">
                           {entry.productName}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#D5CEC7]">
+                        <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#D5CEC7] whitespace-nowrap">
                           {entry.type}
                         </td>
                         <td
-                          className={`py-3.5 px-4 text-right font-mono-tabular text-xs font-semibold ${
+                          className={`py-3.5 px-4 text-right font-mono-tabular text-xs font-semibold whitespace-nowrap ${
                             entry.delta > 0
                               ? 'text-emerald-700 dark:text-[#6EE7B7]'
                               : 'text-amber-700 dark:text-[#FDBA74]'
@@ -691,7 +691,7 @@ export function InventoryPage({
                         <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#A19B95]">
                           {entry.staffOrNote}
                         </td>
-                        <td className="py-3.5 px-6 text-right font-mono-tabular text-xs text-stone-500">
+                        <td className="py-3.5 px-4 sm:px-6 text-right font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                           {entry.createdAt}
                         </td>
                       </tr>
@@ -709,7 +709,7 @@ export function InventoryPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={handleStockMutation}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-2xl"
+            className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-display font-semibold">
@@ -819,13 +819,13 @@ export function InventoryPage({
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="px-4 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 Save movement
               </button>
@@ -839,7 +839,7 @@ export function InventoryPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={handleAddProductSubmit}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-2xl"
+            className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-display font-semibold">Add product</h2>
@@ -849,7 +849,7 @@ export function InventoryPage({
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Product name *
@@ -876,7 +876,7 @@ export function InventoryPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Category
@@ -924,7 +924,7 @@ export function InventoryPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Initial stock
@@ -956,13 +956,13 @@ export function InventoryPage({
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="px-4 py-2 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 text-xs font-medium rounded-lg bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 Save product
               </button>

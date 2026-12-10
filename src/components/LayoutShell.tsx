@@ -631,20 +631,20 @@ export function LayoutShell({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Sticky Top Header */}
-        <header className="h-16 shrink-0 bg-white/95 dark:bg-[#171514]/95 backdrop-blur-sm border-b border-[#EAE6DF] dark:border-[#292524] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 shrink-0 bg-white/95 dark:bg-[#171514]/95 backdrop-blur-sm border-b border-[#EAE6DF] dark:border-[#292524] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
           {/* Left: Mobile Trigger + Dynamic Page Title & Breadcrumb */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 rounded-lg text-stone-600 hover:bg-stone-100 dark:text-[#D5CEC7] dark:hover:bg-[#23201E]"
+              className="lg:hidden p-2 -ml-1 sm:-ml-2 rounded-lg text-stone-600 hover:bg-stone-100 dark:text-[#D5CEC7] dark:hover:bg-[#23201E] shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <div className="min-w-0 flex flex-col justify-center">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-[#8E8780] min-w-0">
+              <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-[#8E8780] min-w-0">
                 <button
                   type="button"
                   onClick={() => onNavigate('dashboard')}
@@ -668,14 +668,14 @@ export function LayoutShell({
                   </>
                 )}
               </nav>
-              <div className="text-[15px] font-display font-semibold text-stone-900 dark:text-[#F5F5F4] leading-tight truncate">
+              <div className="text-[15px] font-display font-semibold text-stone-900 dark:text-[#F5F5F4] leading-tight truncate max-w-[130px] sm:max-w-[220px] md:max-w-none">
                 {currentTitle}
               </div>
             </div>
           </div>
 
           {/* Right: Global Quick-Search, Primary CTA, Bell, Theme, Profile */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Mobile Quick-Search Toggle */}
             <button
               type="button"
@@ -684,7 +684,7 @@ export function LayoutShell({
                 window.setTimeout(() => mobileSearchInputRef.current?.focus(), 30);
               }}
               aria-label="Open quick search"
-              className="md:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
+              className="md:hidden p-1.5 sm:p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -851,10 +851,12 @@ export function LayoutShell({
             <button
               type="button"
               onClick={onOpenNewAppointment}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1D2F]"
+              aria-label="New Appointment"
+              title="New Appointment"
+              className="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B1D2F]"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0" />
-              <span>New Appointment</span>
+              <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" />
+              <span className="hidden sm:inline">New Appointment</span>
             </button>
 
             <button
@@ -876,7 +878,7 @@ export function LayoutShell({
                   setProfileOpen(false);
                 }}
                 aria-label="Notifications"
-                className="relative p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
+                className="relative p-1.5 sm:p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
               >
                 <Bell className="h-4 w-4" />
                 {totalNotifications > 0 && (
@@ -887,7 +889,7 @@ export function LayoutShell({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl bg-white dark:bg-[#1C1A19] border border-[#EAE6DF] dark:border-[#2E2A27] shadow-lg p-3 z-40">
+                <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 max-w-80 rounded-xl bg-white dark:bg-[#1C1A19] border border-[#EAE6DF] dark:border-[#2E2A27] shadow-lg p-3 z-40">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100 dark:border-[#2A2624]">
                     <span className="text-xs font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                       Attention needed
@@ -950,7 +952,7 @@ export function LayoutShell({
               onClick={onToggleTheme}
               title="Toggle light/dark theme (D)"
               aria-label="Toggle light/dark theme"
-              className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
+              className="p-1.5 sm:p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:bg-[#23201E] dark:hover:text-[#F4F1EE] transition-colors"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -965,7 +967,7 @@ export function LayoutShell({
                 }}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F8F7F4] hover:bg-[#F1EEE7] dark:bg-[#221F1D] dark:hover:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#342F2D] transition-colors"
+                className="flex items-center gap-2 p-0.5 sm:pl-1.5 sm:pr-2.5 sm:py-1 rounded-full bg-[#F8F7F4] hover:bg-[#F1EEE7] dark:bg-[#221F1D] dark:hover:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#342F2D] transition-colors"
               >
                 <span className="h-7 w-7 rounded-full bg-[#6B1D2F] text-[#FAF5EC] text-[11px] font-display font-semibold flex items-center justify-center shrink-0">
                   {profileInitial}
@@ -1026,7 +1028,7 @@ export function LayoutShell({
 
         {/* Mobile Quick-Search Bar */}
         {mobileSearchOpen && (
-          <div className="md:hidden bg-white dark:bg-[#171514] border-b border-stone-200 dark:border-[#292524] px-4 py-2.5 space-y-2 z-20">
+          <div className="md:hidden bg-white dark:bg-[#171514] border-b border-stone-200 dark:border-[#292524] px-3.5 py-2.5 space-y-2 z-20 shadow-sm">
             <div className="relative flex items-center gap-2">
               <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1034,9 +1036,9 @@ export function LayoutShell({
                 type="search"
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
-                placeholder="Search pages, clients, appointments, inventory..."
+                placeholder="Search pages, clients, appointments..."
                 aria-label="Mobile quick search"
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4]"
+                className="w-full min-h-[40px] pl-8 pr-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4]"
               />
               <button
                 type="button"
@@ -1044,13 +1046,13 @@ export function LayoutShell({
                   setMobileSearchOpen(false);
                   setQuickSearch('');
                 }}
-                className="p-1.5 rounded-md text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
                 aria-label="Close mobile search"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="max-h-56 overflow-y-auto space-y-1.5 text-xs">
+            <div className="max-h-56 overflow-y-auto space-y-1 text-xs">
               {!hasAnySearchResults ? (
                 <div className="py-3 text-center text-stone-500">No matches for &ldquo;{quickSearch}&rdquo;</div>
               ) : (
@@ -1060,7 +1062,7 @@ export function LayoutShell({
                       key={`mob-r-${r.id}`}
                       type="button"
                       onClick={() => handleJump(r.id)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
                       <span className="font-medium">{r.label}</span>
                       <span className="text-[11px] text-stone-400">{r.hint}</span>
@@ -1071,10 +1073,10 @@ export function LayoutShell({
                       key={`mob-a-${apt.id}`}
                       type="button"
                       onClick={() => handleJump('appointments', apt.code)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
-                      <span>{apt.code} · {apt.clientName}</span>
-                      <span className="text-[11px] text-stone-400">{apt.stylist}</span>
+                      <span className="truncate mr-2">{apt.code} · {apt.clientName}</span>
+                      <span className="text-[11px] text-stone-400 shrink-0">{apt.stylist}</span>
                     </button>
                   ))}
                   {quickSearchResults.clients.map((cli) => (
@@ -1082,10 +1084,10 @@ export function LayoutShell({
                       key={`mob-c-${cli.id}`}
                       type="button"
                       onClick={() => handleJump('clients', cli.name)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
-                      <span>{cli.name}</span>
-                      <span className="font-mono-tabular text-[11px] text-stone-400">{cli.mobile}</span>
+                      <span className="truncate mr-2">{cli.name}</span>
+                      <span className="font-mono-tabular text-[11px] text-stone-400 shrink-0">{cli.mobile}</span>
                     </button>
                   ))}
                   {quickSearchResults.services.map((srv) => (
@@ -1093,10 +1095,10 @@ export function LayoutShell({
                       key={`mob-s-${srv.id}`}
                       type="button"
                       onClick={() => handleJump('services', srv.name)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
-                      <span>{srv.name}</span>
-                      <span className="font-mono-tabular text-[11px] text-stone-400">₹{srv.price.toLocaleString('en-IN')}</span>
+                      <span className="truncate mr-2">{srv.name}</span>
+                      <span className="font-mono-tabular text-[11px] text-stone-400 shrink-0">₹{srv.price.toLocaleString('en-IN')}</span>
                     </button>
                   ))}
                   {quickSearchResults.staff.map((st) => (
@@ -1104,10 +1106,10 @@ export function LayoutShell({
                       key={`mob-st-${st.id}`}
                       type="button"
                       onClick={() => handleJump('staff', st.name)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
-                      <span>{st.name}</span>
-                      <span className="text-[11px] text-stone-400">{st.roleTitle}</span>
+                      <span className="truncate mr-2">{st.name}</span>
+                      <span className="text-[11px] text-stone-400 shrink-0">{st.roleTitle}</span>
                     </button>
                   ))}
                   {quickSearchResults.inventory.map((inv) => (
@@ -1115,10 +1117,10 @@ export function LayoutShell({
                       key={`mob-inv-${inv.id}`}
                       type="button"
                       onClick={() => handleJump('inventory', inv.name)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left hover:bg-stone-100 dark:hover:bg-[#262321]"
                     >
-                      <span>{inv.name}</span>
-                      <span className="text-[11px] text-stone-400">{inv.inStock} {inv.unit}</span>
+                      <span className="truncate mr-2">{inv.name}</span>
+                      <span className="text-[11px] text-stone-400 shrink-0">{inv.inStock} {inv.unit}</span>
                     </button>
                   ))}
                 </>
@@ -1128,14 +1130,14 @@ export function LayoutShell({
         )}
 
         {/* Main Viewport */}
-        <main id="main-workspace" className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1380px] w-full mx-auto">
+        <main id="main-workspace" className="flex-1 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 max-w-[1380px] w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* G-chord HUD feedback */}
       {pendingChordG && (
-        <div className="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg bg-stone-900 text-white dark:bg-[#F4F1EE] dark:text-stone-900 shadow-lg text-xs font-medium flex items-center gap-2">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 px-3.5 py-2 rounded-lg bg-stone-900 text-white dark:bg-[#F4F1EE] dark:text-stone-900 shadow-lg text-xs font-medium flex items-center gap-2">
           <kbd className="px-1.5 py-0.5 rounded bg-white/15 dark:bg-black/10 font-mono-tabular">
             G
           </kbd>
@@ -1148,7 +1150,7 @@ export function LayoutShell({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-[#FAF9F6] dark:bg-[#23201E] dark:border dark:border-[#3A3532] shadow-xl text-xs font-medium flex items-center gap-2.5 max-w-sm"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-[#FAF9F6] dark:bg-[#23201E] dark:border dark:border-[#3A3532] shadow-xl text-xs font-medium flex items-center gap-2.5 sm:max-w-sm"
         >
           <span className="h-2 w-2 rounded-full bg-[#D9B679] shrink-0" />
           <span>{toastMessage}</span>

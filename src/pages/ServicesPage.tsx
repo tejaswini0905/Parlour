@@ -194,11 +194,11 @@ export function ServicesPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowAuditCols((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#B8B1AA] hover:bg-stone-50 dark:hover:bg-[#1E1C1B] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#B8B1AA] hover:bg-stone-50 dark:hover:bg-[#1E1C1B] transition-colors whitespace-nowrap"
           >
             <Columns3 className="h-3.5 w-3.5" />
             <span>{showAuditCols ? 'Hide audit columns' : 'Show audit columns'}</span>
@@ -207,7 +207,7 @@ export function ServicesPage({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Service</span>
@@ -222,7 +222,7 @@ export function ServicesPage({
           <div
             role="tablist"
             aria-label="Filter services by category"
-            className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200/80 dark:border-[#322E2B]"
+            className="flex items-center gap-1 p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200/80 dark:border-[#322E2B] overflow-x-auto max-w-full sm:flex-wrap"
           >
             {['All', ...categories].map((cat) => {
               const active = categoryFilter === cat;
@@ -237,7 +237,7 @@ export function ServicesPage({
                     setCategoryFilter(cat);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
                       : 'text-stone-600 hover:text-stone-900 dark:text-[#A19B95] dark:hover:text-[#F4F1EE]'
@@ -253,8 +253,8 @@ export function ServicesPage({
           </div>
 
           {/* Instant Search + Price/Duration Quick Filters */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:flex-initial sm:w-64">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <div className="relative col-span-2 sm:col-span-1 w-full sm:w-64">
               <Search className="h-3.5 w-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
@@ -265,7 +265,7 @@ export function ServicesPage({
                 }}
                 placeholder="Search service or stylist..."
                 aria-label="Filter by service name"
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F] dark:focus:border-[#D9B679]"
+                className="w-full pl-8 pr-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F] dark:focus:border-[#D9B679]"
               />
             </div>
             <input
@@ -274,7 +274,7 @@ export function ServicesPage({
               onChange={(e) => setPriceFilter(e.target.value)}
               placeholder="Price ₹..."
               aria-label="Filter by price"
-              className="w-24 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+              className="w-full sm:w-24 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
             />
             <input
               type="text"
@@ -282,7 +282,7 @@ export function ServicesPage({
               onChange={(e) => setDurationFilter(e.target.value)}
               placeholder="Mins..."
               aria-label="Filter by duration"
-              className="w-20 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
+              className="w-full sm:w-20 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] font-mono-tabular"
             />
           </div>
         </div>
@@ -325,13 +325,13 @@ export function ServicesPage({
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                  <th className="py-3 px-6">Service Name</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4 text-right">Duration</th>
-                  <th className="py-3 px-4 text-right">Price</th>
-                  <th className="py-3 px-4">Done By</th>
-                  <th className="py-3 px-4">Incentive</th>
-                  <th className="py-3 px-4">Active / Website</th>
+                  <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Service Name</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Category</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Duration</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Price</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Done By</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Incentive</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Active / Website</th>
                   {showAuditCols && (
                     <>
                       <th className="py-3 px-4 whitespace-nowrap">Created at</th>
@@ -340,7 +340,7 @@ export function ServicesPage({
                       <th className="py-3 px-4 whitespace-nowrap">Updated by</th>
                     </>
                   )}
-                  <th className="py-3 px-6 text-right">Action</th>
+                  <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
@@ -353,7 +353,7 @@ export function ServicesPage({
                       key={srv.id}
                       className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A] transition-colors"
                     >
-                      <td className="py-3.5 px-6">
+                      <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -381,10 +381,10 @@ export function ServicesPage({
                       <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono-tabular font-semibold text-stone-900 dark:text-[#F5F5F4]">
                         ₹{srv.price.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#D5CEC7]">
+                      <td className="py-3.5 px-4 text-xs text-stone-600 dark:text-[#D5CEC7] whitespace-nowrap">
                         {srv.doneBy.join(', ')}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-stone-500 dark:text-[#A19B95]">
+                      <td className="py-3.5 px-4 text-xs text-stone-500 dark:text-[#A19B95] whitespace-nowrap">
                         {srv.incentive}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -415,14 +415,14 @@ export function ServicesPage({
                           <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                             {srv.createdAt}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-stone-500">{srv.createdBy}</td>
+                          <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{srv.createdBy}</td>
                           <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                             {srv.updatedAt}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-stone-500">{srv.updatedBy}</td>
+                          <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{srv.updatedBy}</td>
                         </>
                       )}
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openEditModal(srv)}
@@ -441,7 +441,7 @@ export function ServicesPage({
           </div>
         )}
 
-        <div className="px-6 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-[#A19B95]">
+        <div className="px-4 sm:px-6 py-3 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-[#A19B95]">
           <div className="tabular-nums">
             Showing {filteredServices.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–
             {Math.min(currentPage * pageSize, filteredServices.length)} of {filteredServices.length}
@@ -470,7 +470,7 @@ export function ServicesPage({
       </div>
 
       {/* Categories Management Section (preserved) */}
-      <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -481,24 +481,24 @@ export function ServicesPage({
             </p>
           </div>
 
-          <form onSubmit={handleAddCategorySubmit} className="flex items-center gap-2">
+          <form onSubmit={handleAddCategorySubmit} className="flex flex-col sm:flex-row sm:items-center gap-2">
             <input
               type="text"
               value={newCategoryInput}
               onChange={(e) => setNewCategoryInput(e.target.value)}
               placeholder="New category name"
-              className="px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+              className="w-full sm:w-auto px-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
             />
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap"
+              className="w-full sm:w-auto px-3.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white whitespace-nowrap"
             >
               Add
             </button>
           </form>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {categories.map((cat) => {
             const count = services.filter((s) => s.category === cat).length;
             return (
@@ -539,9 +539,9 @@ export function ServicesPage({
         >
           <form
             onSubmit={handleSave}
-            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-[95vw] sm:w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between shrink-0">
               <div>
                 <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                   {editingService ? `Edit ${editingService.name}` : 'Add Service'}
@@ -560,7 +560,7 @@ export function ServicesPage({
               </button>
             </div>
 
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
               {/* Left Column: Service Details & Pricing */}
               <div className="space-y-4">
                 <div className="text-xs font-semibold uppercase tracking-wider text-stone-400">
@@ -597,7 +597,7 @@ export function ServicesPage({
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                       Price (₹)
@@ -700,7 +700,7 @@ export function ServicesPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2 shrink-0">
               {editingService ? (
                 <button
                   type="button"
@@ -708,7 +708,7 @@ export function ServicesPage({
                     onDeleteService(editingService.id);
                     setModalOpen(false);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Delete</span>
@@ -720,13 +720,13 @@ export function ServicesPage({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white"
                 >
                   {editingService ? 'Save changes' : 'Create service'}
                 </button>

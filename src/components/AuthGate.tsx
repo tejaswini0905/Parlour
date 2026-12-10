@@ -220,7 +220,7 @@ export function AuthGate({
       </section>
 
       {/* Right Panel: Elevated White Auth Card */}
-      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center px-5 py-10 sm:px-10">
+      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center px-4 py-8 sm:px-10 sm:py-10">
         <div className="w-full max-w-[440px] space-y-6">
           {/* Mobile Brand Header */}
           <div className="lg:hidden flex items-center justify-center gap-3">
@@ -230,7 +230,7 @@ export function AuthGate({
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-2xl shadow-[0_2px_6px_rgba(24,20,16,0.03),0_16px_40px_rgba(24,20,16,0.06)] p-7 sm:p-9 space-y-6">
+          <div className="bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-2xl shadow-[0_2px_6px_rgba(24,20,16,0.03),0_16px_40px_rgba(24,20,16,0.06)] p-5 sm:p-9 space-y-6">
             {/* Heading + Smooth Tab Switcher */}
             <div className="space-y-4">
               <div>
@@ -379,7 +379,7 @@ export function AuthGate({
                 <div className="space-y-2.5 pt-1">
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs"
+                    className="w-full min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs"
                   >
                     <span>Sign In to Portal</span>
                     <ArrowRight className="h-4 w-4" />
@@ -396,7 +396,7 @@ export function AuthGate({
                   <button
                     type="button"
                     onClick={handleDemoLogin}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-semibold bg-[#F8F7F4] hover:bg-[#F1EEE7] dark:bg-[#1D1B1A] dark:hover:bg-[#262321] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] transition-colors"
+                    className="w-full min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-semibold bg-[#F8F7F4] hover:bg-[#F1EEE7] dark:bg-[#1D1B1A] dark:hover:bg-[#262321] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] transition-colors"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[#6B1D2F] dark:text-[#D9B679]" />
                     <span>1-Click Owner Demo Login</span>
@@ -526,7 +526,7 @@ export function AuthGate({
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs mt-1"
+                  className="w-full min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs mt-1"
                 >
                   <span>Create Owner Account</span>
                   <ArrowRight className="h-4 w-4" />

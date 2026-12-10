@@ -411,7 +411,7 @@ export function AppointmentsPage({
         </div>
 
         {/* Top Primary Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <div className="inline-flex items-center p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B]">
             <button
               type="button"
@@ -442,7 +442,7 @@ export function AppointmentsPage({
           <button
             type="button"
             onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#23201E] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#23201E] transition-colors whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export CSV</span>
@@ -451,7 +451,7 @@ export function AppointmentsPage({
           <button
             type="button"
             onClick={openNewAppointmentModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Appointment</span>
@@ -461,11 +461,11 @@ export function AppointmentsPage({
 
       {/* Top Action & Filter Bar: Status Filter Pills + Date / Stylist / Search */}
       <div className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Filter appointments by status"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0 sm:flex-wrap"
           >
             {PRIMARY_STATUS_PILLS.map((tab) => {
               const active = statusFilter === tab.key;
@@ -479,7 +479,7 @@ export function AppointmentsPage({
                     setStatusFilter(tab.key);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
                       : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] border-stone-200 dark:border-[#322E2B] hover:border-stone-300 hover:text-stone-900'
@@ -506,7 +506,7 @@ export function AppointmentsPage({
                   setStatusFilter('No-show');
                   setPage(1);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
                   statusFilter === 'No-show'
                     ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
                     : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] border-stone-200 dark:border-[#322E2B]'
@@ -526,7 +526,7 @@ export function AppointmentsPage({
                   setStatusFilter('Expired');
                   setPage(1);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
                   statusFilter === 'Expired'
                     ? 'bg-[#B45309] text-white border-[#B45309]'
                     : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100/80 dark:bg-[#2D2114] dark:text-[#FDBA74] dark:border-[#4F351D]'
@@ -543,7 +543,7 @@ export function AppointmentsPage({
           <button
             type="button"
             onClick={() => setShowFullAuditCols((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] hover:text-stone-900 dark:hover:text-[#F4F1EE] whitespace-nowrap"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] hover:text-stone-900 dark:hover:text-[#F4F1EE] whitespace-nowrap"
           >
             <Columns3 className="h-3.5 w-3.5" />
             <span>{showFullAuditCols ? 'Compact columns' : 'All 16 audit columns'}</span>
@@ -551,8 +551,8 @@ export function AppointmentsPage({
         </div>
 
         {/* Search, Date Selector, Stylist Filter, Category Filter */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
             <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -562,7 +562,7 @@ export function AppointmentsPage({
                 setPage(1);
               }}
               placeholder="Search client, phone, code or service..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
+              className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
             />
           </div>
 
@@ -574,14 +574,14 @@ export function AppointmentsPage({
               setExactDateFilter('');
               setPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
           >
             <option value="Upcoming">Upcoming</option>
             <option value="Today">Today (10 Dec)</option>
             <option value="All">All dates</option>
           </select>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 w-full sm:w-auto">
             <input
               type="date"
               aria-label="Exact date selector"
@@ -590,13 +590,13 @@ export function AppointmentsPage({
                 setExactDateFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] font-mono-tabular"
+              className="flex-1 sm:flex-none min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] font-mono-tabular"
             />
             {exactDateFilter && (
               <button
                 type="button"
                 onClick={() => setExactDateFilter('')}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 sm:p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 dark:hover:bg-[#23201E]"
                 aria-label="Clear exact date"
               >
                 <X className="h-3.5 w-3.5" />
@@ -611,7 +611,7 @@ export function AppointmentsPage({
               setStylistFilter(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
           >
             <option value="All stylists">All stylists</option>
             {staff.map((st) => (
@@ -628,7 +628,7 @@ export function AppointmentsPage({
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
           >
             <option value="All categories">All categories</option>
             {categories.map((cat) => (
@@ -647,7 +647,7 @@ export function AppointmentsPage({
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                  <th className="py-3 px-4 w-12">Sl.</th>
+                  <th className="py-3 px-4 w-12 whitespace-nowrap">Sl.</th>
                   <th className="py-3 px-4 whitespace-nowrap">Time Slot &amp; Code</th>
                   <th className="py-3 px-4 whitespace-nowrap">Client &amp; Phone</th>
                   <th className="py-3 px-4 whitespace-nowrap">Services</th>
@@ -948,7 +948,7 @@ export function AppointmentsPage({
         </div>
       ) : (
         /* Day Schedule Cards View */
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -1126,17 +1126,17 @@ export function AppointmentsPage({
       {/* Appointment Detail & Workflow Drawer */}
       {selectedApt && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between">
-              <div>
+          <div className="w-[95vw] sm:w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="text-xs font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
                   {selectedApt.code}
                 </div>
-                <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+                <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4] truncate">
                   {selectedApt.clientName}
                 </h2>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1144,7 +1144,7 @@ export function AppointmentsPage({
                     setSelectedApt(null);
                     openEditAppointmentModal(aptToEdit);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   <span>Edit</span>
@@ -1160,7 +1160,7 @@ export function AppointmentsPage({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 text-sm">
               <div className="flex items-center justify-between">
                 <AppointmentStatusBadge status={selectedApt.status} />
                 <span className="text-xs text-stone-500 dark:text-[#A19B95]">
@@ -1243,7 +1243,7 @@ export function AppointmentsPage({
                     onUpdateStatus(selectedApt.id, 'Confirmed');
                     setSelectedApt({ ...selectedApt, status: 'Confirmed' });
                   }}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] text-white"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] text-white"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Confirm</span>
@@ -1254,7 +1254,7 @@ export function AppointmentsPage({
                     onUpdateStatus(selectedApt.id, 'In Progress');
                     setSelectedApt({ ...selectedApt, status: 'In Progress' });
                   }}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-700 text-white"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-700 text-white"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span>Start</span>
@@ -1270,10 +1270,10 @@ export function AppointmentsPage({
                       setSelectedApt(null);
                     }
                   }}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium bg-[#157347] hover:bg-[#115E3A] text-white"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#157347] hover:bg-[#115E3A] text-white"
                 >
                   <Receipt className="h-3.5 w-3.5" />
-                  <span>Complete &amp; bill</span>
+                  <span>Complete</span>
                 </button>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -1283,7 +1283,7 @@ export function AppointmentsPage({
                     onUpdateStatus(selectedApt.id, 'No-show');
                     setSelectedApt({ ...selectedApt, status: 'No-show' });
                   }}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-[#B91C1C] dark:text-[#FCA5A5]"
+                  className="px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-[#B91C1C] dark:text-[#FCA5A5]"
                 >
                   No-show
                 </button>
@@ -1293,7 +1293,7 @@ export function AppointmentsPage({
                     onUpdateStatus(selectedApt.id, 'Cancelled');
                     setSelectedApt({ ...selectedApt, status: 'Cancelled' });
                   }}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
+                  className="px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
                 >
                   Cancel
                 </button>
@@ -1303,7 +1303,7 @@ export function AppointmentsPage({
                     onDeleteAppointment(selectedApt.id);
                     setSelectedApt(null);
                   }}
-                  className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#FACACA] dark:border-[#522427] bg-[#FEF2F2] dark:bg-[#2D1517] text-[#B91C1C] dark:text-[#FCA5A5]"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border border-[#FACACA] dark:border-[#522427] bg-[#FEF2F2] dark:bg-[#2D1517] text-[#B91C1C] dark:text-[#FCA5A5]"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Delete</span>
@@ -1324,10 +1324,10 @@ export function AppointmentsPage({
         >
           <form
             onSubmit={handleSubmitForm}
-            className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-[95vw] sm:w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
-              <div>
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h2
                   id="new-apt-title"
                   className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]"
@@ -1341,14 +1341,14 @@ export function AppointmentsPage({
               <button
                 type="button"
                 onClick={() => setCreateModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 sm:p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E] shrink-0"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-5 text-sm">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-5 text-sm">
               {formError && (
                 <div className="p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#2D1517] border border-[#FACACA] dark:border-[#522427] text-xs text-[#B91C1C] dark:text-[#FCA5A5]">
                   {formError}
@@ -1390,8 +1390,8 @@ export function AppointmentsPage({
                       </datalist>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="col-span-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                           Mobile number *
                         </label>
@@ -1592,7 +1592,7 @@ export function AppointmentsPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between gap-2.5">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="text-xs font-mono-tabular text-stone-600 dark:text-[#A19B95]">
                 Est. Total:{' '}
                 <span className="font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -1600,17 +1600,17 @@ export function AppointmentsPage({
                 </span>{' '}
                 ({modalServiceSummary.duration} min)
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-700 dark:text-[#D5CEC7]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                  className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
                 >
                   {editingAptId ? 'Save changes' : 'Save appointment'}
                 </button>

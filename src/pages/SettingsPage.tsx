@@ -324,7 +324,7 @@ export function SettingsPage({
       <div
         role="tablist"
         aria-label="Settings sections"
-        className="inline-flex flex-wrap items-center p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B]"
+        className="flex sm:inline-flex sm:flex-wrap items-center p-1 rounded-lg bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B] overflow-x-auto max-w-full"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -336,7 +336,7 @@ export function SettingsPage({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 isActive
                   ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F4F1EE] shadow-xs'
                   : 'text-stone-600 hover:text-stone-900 dark:text-[#A19B95] dark:hover:text-[#F4F1EE]'
@@ -353,7 +353,7 @@ export function SettingsPage({
       {activeTab === 'Salon & Preferences' && (
         <div className="space-y-6">
           {/* 1. Salon Profile */}
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
             <div className="flex items-start gap-3">
               <span className="h-9 w-9 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
                 <Building2 className="h-4.5 w-4.5" />
@@ -432,7 +432,7 @@ export function SettingsPage({
           </section>
 
           {/* 2. Business Hours */}
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
             <div className="flex items-start gap-3">
               <span className="h-9 w-9 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
                 <Clock className="h-4.5 w-4.5" />
@@ -546,7 +546,7 @@ export function SettingsPage({
           </section>
 
           {/* 3. Tax & GST Configuration */}
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="h-9 w-9 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
@@ -613,7 +613,7 @@ export function SettingsPage({
           </section>
 
           {/* 4. Notification Preferences */}
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="h-9 w-9 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#342F2D] flex items-center justify-center text-[#6B1D2F] dark:text-[#D9B679] shrink-0">
@@ -740,7 +740,7 @@ export function SettingsPage({
       {/* TAB 1: APPEARANCE */}
       {activeTab === 'Appearance' && (
         <div className="space-y-5">
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                 Theme
@@ -781,7 +781,7 @@ export function SettingsPage({
             </div>
           </section>
 
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                 Display
@@ -847,7 +847,7 @@ export function SettingsPage({
             </div>
           </section>
 
-          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+          <section className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
                 Notification behaviour
@@ -937,7 +937,7 @@ export function SettingsPage({
 
       {/* TAB 2: APPLICATION */}
       {activeTab === 'Application' && (
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               Application defaults
@@ -1006,7 +1006,7 @@ export function SettingsPage({
 
       {/* TAB 3: NOTIFICATIONS */}
       {activeTab === 'Notifications' && (
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               Event subscriptions
@@ -1063,7 +1063,7 @@ export function SettingsPage({
 
       {/* TAB 4: SECURITY */}
       {activeTab === 'Security' && (
-        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+        <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F4F1EE]">
               Session &amp; security
@@ -1130,10 +1130,10 @@ export function SettingsPage({
       )}
 
       {/* Sticky Save Changes Bar */}
-      <div className="sticky bottom-4 z-20 rounded-xl bg-white/95 dark:bg-[#171514]/95 backdrop-blur-md border border-stone-200 dark:border-[#2E2A27] px-5 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-3 sm:bottom-4 z-20 rounded-xl bg-white/95 dark:bg-[#171514]/95 backdrop-blur-md border border-stone-200 dark:border-[#2E2A27] px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-xs">
           <span
-            className={`h-2 w-2 rounded-full ${
+            className={`h-2 w-2 rounded-full shrink-0 ${
               hasUnsavedChanges ? 'bg-amber-500' : 'bg-emerald-500'
             }`}
           />
@@ -1144,12 +1144,12 @@ export function SettingsPage({
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
           {hasUnsavedChanges && (
             <button
               type="button"
               onClick={handleDiscardChanges}
-              className="px-3.5 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 dark:hover:bg-[#1D1B1A]"
             >
               Discard
             </button>
@@ -1158,7 +1158,7 @@ export function SettingsPage({
             type="button"
             onClick={handleSaveAll}
             disabled={!hasUnsavedChanges}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-colors ${
               hasUnsavedChanges
                 ? 'bg-[#6B1D2F] hover:bg-[#571625] text-white shadow-xs'
                 : 'bg-stone-100 dark:bg-[#24211F] text-stone-400 dark:text-[#6E6761] cursor-not-allowed'

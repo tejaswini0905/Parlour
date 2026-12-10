@@ -484,26 +484,26 @@ export function BillingPage({
       {activeTab === 'Bills' ? (
         <>
           {/* Summary Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+            <div className="portal-card p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
               <div className="text-xs text-stone-500 dark:text-[#A19B95]">Total collected (ledger)</div>
               <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-stone-900 dark:text-[#F5F5F4]">
                 ₹{summary.paidSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>
-            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+            <div className="portal-card p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
               <div className="text-xs text-stone-500 dark:text-[#A19B95]">Paid bills</div>
               <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-stone-900 dark:text-[#F5F5F4]">
                 {summary.paidCount}
               </div>
             </div>
-            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+            <div className="portal-card p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
               <div className="text-xs text-stone-500 dark:text-[#A19B95]">Refunded</div>
               <div className="mt-1.5 text-xl font-display font-semibold font-mono-tabular text-[#B91C1C] dark:text-[#FCA5A5]">
                 ₹{summary.refundSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>
-            <div className="portal-card p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
+            <div className="portal-card p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524]">
               <div className="text-xs text-stone-500 dark:text-[#A19B95]">Active bill format</div>
               <div className="mt-1.5 text-sm font-mono-tabular font-medium text-[#6B1D2F] dark:text-[#D9B679] truncate">
                 {salonSetup.billNumberFormat}
@@ -515,9 +515,9 @@ export function BillingPage({
           </div>
 
           {/* Search & Payment Status Filter Pills */}
-          <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
-              <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1 min-w-0 sm:min-w-[240px]">
+              <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-sm">
                 <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
@@ -527,11 +527,11 @@ export function BillingPage({
                     setPage(1);
                   }}
                   placeholder="Search invoice no., client name or mobile..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
+                  className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Payment status filter">
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0 sm:flex-wrap" role="tablist" aria-label="Payment status filter">
                 {(['All', 'Paid', 'Pending', 'Partial', 'Refunded'] as const).map((st) => {
                   const active = statusFilter === st;
                   return (
@@ -544,7 +544,7 @@ export function BillingPage({
                         setStatusFilter(st);
                         setPage(1);
                       }}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                      className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
                           : 'bg-[#F8F7F4] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] border-[#EAE6DF] dark:border-[#322E2B] hover:border-stone-300'
@@ -560,7 +560,7 @@ export function BillingPage({
             <button
               type="button"
               onClick={() => setShowAuditCols((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#EAE6DF] dark:border-[#342F2D] bg-[#F8F7F4] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] whitespace-nowrap"
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#EAE6DF] dark:border-[#342F2D] bg-[#F8F7F4] dark:bg-[#1D1B1A] text-stone-600 dark:text-[#B8B1AA] whitespace-nowrap"
             >
               <Columns3 className="h-3.5 w-3.5" />
               <span>{showAuditCols ? 'Compact columns' : 'Show audit columns'}</span>
@@ -575,11 +575,11 @@ export function BillingPage({
                   <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
                     <th className="py-3 px-4 whitespace-nowrap">Invoice No.</th>
                     <th className="py-3 px-4 whitespace-nowrap">Date</th>
-                    <th className="py-3 px-4">Client</th>
-                    <th className="py-3 px-4">Mobile</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Client</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Mobile</th>
                     <th className="py-3 px-4 whitespace-nowrap">Paid by</th>
-                    <th className="py-3 px-4 text-right">Total</th>
-                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Total</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
                     {showAuditCols && (
                       <>
                         <th className="py-3 px-4 whitespace-nowrap">Created at</th>
@@ -702,11 +702,11 @@ export function BillingPage({
                             <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {bill.createdAt}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-stone-500">{bill.createdBy}</td>
+                            <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{bill.createdBy}</td>
                             <td className="py-3.5 px-4 font-mono-tabular text-xs text-stone-500 whitespace-nowrap">
                               {bill.updatedAt}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-stone-500">{bill.updatedBy}</td>
+                            <td className="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">{bill.updatedBy}</td>
                           </>
                         )}
                         <td
@@ -805,7 +805,7 @@ export function BillingPage({
           {/* Left Column: Client + Quick Selector + Line Items */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-5">
             {/* 1. Client Details */}
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -871,8 +871,8 @@ export function BillingPage({
             </div>
 
             {/* 2. Fast Service & Product Catalog Selector */}
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
                 <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                   2. Services &amp; retail line items
                 </h2>
@@ -912,7 +912,7 @@ export function BillingPage({
                         e.target.value = '';
                       }
                     }}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                    className="w-full sm:w-auto min-h-[38px] sm:min-h-0 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   >
                     <option value="" disabled>
                       + Service dropdown...
@@ -933,7 +933,7 @@ export function BillingPage({
                         e.target.value = '';
                       }
                     }}
-                    className="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
+                    className="w-full sm:w-auto min-h-[38px] sm:min-h-0 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-[#342F2D] bg-[#FAF9F6] dark:bg-[#1D1B1A]"
                   >
                     <option value="" disabled>
                       + Product dropdown...
@@ -1148,7 +1148,7 @@ export function BillingPage({
           </div>
 
           {/* Right Sticky Invoice Summary Card */}
-          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-5">
+          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-5">
             <div className="flex items-start justify-between gap-2 pb-3 border-b border-stone-100 dark:border-[#262321]">
               <div className="min-w-0">
                 <h2 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -1279,7 +1279,7 @@ export function BillingPage({
                       key={mode}
                       type="button"
                       onClick={() => setPosPayPrimary(mode)}
-                      className={`flex-1 min-w-[82px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-colors ${
+                      className={`flex-1 min-w-[82px] min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-colors ${
                         selected
                           ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
                           : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:border-stone-300'
@@ -1303,7 +1303,7 @@ export function BillingPage({
                           key={`sec-${mode}`}
                           type="button"
                           onClick={() => setPosPaySecondary(mode)}
-                          className={`flex-1 min-w-[82px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                          className={`flex-1 min-w-[82px] min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                             selected
                               ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900'
                               : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#D5CEC7]'
@@ -1318,7 +1318,7 @@ export function BillingPage({
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span className="font-medium text-stone-700 dark:text-[#A19B95]">Invoice status</span>
                 <div className="inline-flex gap-1">
                   {(['Paid', 'Pending', 'Partial'] as const).map((st) => (
@@ -1326,7 +1326,7 @@ export function BillingPage({
                       key={st}
                       type="button"
                       onClick={() => setPosInvoiceStatus(st)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-full text-[11px] font-medium border transition-colors ${
                         posInvoiceStatus === st
                           ? 'bg-stone-900 text-white border-stone-900 dark:bg-[#D9B679] dark:text-stone-900 dark:border-[#D9B679]'
                           : 'bg-[#FAF9F6] dark:bg-[#1D1B1A] border-stone-200 dark:border-[#342F2D] text-stone-600'
@@ -1341,7 +1341,7 @@ export function BillingPage({
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors shadow-xs"
             >
               <CreditCard className="h-4 w-4" />
               <span>
@@ -1357,25 +1357,25 @@ export function BillingPage({
       {/* Bill Receipt & Refund Drawer */}
       {selectedBill && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between">
-              <div>
+          <div className="w-[95vw] sm:w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="text-xs font-mono-tabular font-semibold text-[#6B1D2F] dark:text-[#D9B679]">
                   {selectedBill.billNo}
                 </div>
-                <h2 className="text-lg font-display font-semibold">{selectedBill.clientName}</h2>
+                <h2 className="text-lg font-display font-semibold truncate">{selectedBill.clientName}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedBill(null)}
-                className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E] shrink-0"
                 aria-label="Close invoice drawer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 p-6 space-y-5 overflow-y-auto text-xs">
+            <div className="flex-1 p-4 sm:p-6 space-y-5 overflow-y-auto text-xs">
               <div className="rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725] p-4 space-y-2.5">
                 <div className="flex justify-between items-center">
                   <span className="text-stone-500">Date</span>
@@ -1463,12 +1463,12 @@ export function BillingPage({
               </div>
             </div>
 
-            <div className="p-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between gap-2">
+            <div className="p-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   <span>Print</span>
@@ -1476,7 +1476,7 @@ export function BillingPage({
                 <button
                   type="button"
                   onClick={() => handleDownloadReceipt(selectedBill)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download</span>
@@ -1489,7 +1489,7 @@ export function BillingPage({
                     onRefundBill(selectedBill.id);
                     setSelectedBill({ ...selectedBill, status: 'Refunded' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#B91C1C] text-white"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#B91C1C] text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Issue refund</span>

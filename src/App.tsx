@@ -560,7 +560,7 @@ export default function App() {
       result: 'success',
       summary: `Booked ${draft.services.join(' + ')} with ${draft.stylist}`,
     });
-    showToast(`Booked ${code} for ${draft.clientName}.`);
+    showToast(`Appointment confirmed: ${code} · ${draft.clientName}`);
   };
 
   const handleUpdateAppointment = (id: string, patch: Partial<Appointment>) => {
@@ -972,7 +972,13 @@ export default function App() {
       result: 'success',
       summary: `Billed ${draft.clientName} ₹${draft.total.toFixed(2)} via ${draft.paidBy}`,
     });
-    showToast(`Bill ${billNo} saved (₹${draft.total.toFixed(2)}).`);
+    if (draft.status === 'Paid') {
+      showToast(
+        `Revenue updated: +₹${Math.round(draft.total).toLocaleString('en-IN')} (${billNo})`
+      );
+    } else {
+      showToast(`Bill ${billNo} saved (₹${draft.total.toFixed(2)}).`);
+    }
   };
 
   const handleRefundBill = (billId: string) => {
@@ -1280,6 +1286,7 @@ export default function App() {
           staff={staff}
           inventory={inventory}
           campaigns={campaigns}
+          profileName={profileName}
           onNavigate={navigateTo}
           onBillAppointment={handleBillAppointment}
           onOpenNewAppointment={handleOpenNewAppointment}

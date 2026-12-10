@@ -236,11 +236,11 @@ export function RemindersPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setNewTplOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-700 dark:text-[#D5CEC7] hover:bg-stone-50 whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New template</span>
@@ -248,7 +248,7 @@ export function RemindersPage({
           <button
             type="button"
             onClick={() => setNewCmpOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white shadow-xs whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New campaign</span>
@@ -261,7 +261,7 @@ export function RemindersPage({
         <div
           role="tablist"
           aria-label="Reminder views"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B]"
+          className="flex items-center gap-1 p-1 rounded-xl bg-stone-100 dark:bg-[#221F1D] border border-stone-200 dark:border-[#322E2B] overflow-x-auto max-w-full sm:inline-flex sm:flex-wrap"
         >
           {(
             ['Upcoming', 'Sent', 'Scheduled / Automated', 'Templates'] as ReminderTab[]
@@ -272,7 +272,7 @@ export function RemindersPage({
               role="tab"
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 activeTab === tab
                   ? 'bg-white dark:bg-[#171514] text-stone-900 dark:text-[#F5F5F4] shadow-xs'
                   : 'text-stone-600 hover:text-stone-900 dark:text-[#B8B1AA] dark:hover:text-[#F4F1EE]'
@@ -294,14 +294,14 @@ export function RemindersPage({
         </div>
 
         {(activeTab === 'Upcoming' || activeTab === 'Sent') && (
-          <div className="inline-flex items-center gap-1.5 text-xs">
-            <span className="text-stone-500 dark:text-[#8E8780]">Channel:</span>
+          <div className="flex items-center gap-1.5 text-xs overflow-x-auto max-w-full pb-1 sm:pb-0">
+            <span className="text-stone-500 dark:text-[#8E8780] shrink-0">Channel:</span>
             {(['All', 'WhatsApp', 'SMS', 'Email'] as const).map((ch) => (
               <button
                 key={ch}
                 type="button"
                 onClick={() => setChannelFilter(ch)}
-                className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors ${
+                className={`shrink-0 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
                   channelFilter === ch
                     ? 'bg-[#6B1D2F] text-white border-[#6B1D2F] dark:bg-[#D9B679] dark:text-[#191716] dark:border-[#D9B679]'
                     : 'bg-white dark:bg-[#171514] border-stone-200 dark:border-[#342F2D] text-stone-600 dark:text-[#B8B1AA]'
@@ -319,7 +319,7 @@ export function RemindersPage({
         <div className="space-y-5">
           {/* Birthdays Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6">
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Cake className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
@@ -369,7 +369,7 @@ export function RemindersPage({
               )}
             </div>
 
-            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6">
+            <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CalendarClock className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
@@ -407,7 +407,7 @@ export function RemindersPage({
           {/* Appointment Reminders (if upcoming bookings exist) */}
           {upcomingAppointmentsContext.length > 0 && (
             <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
-              <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between gap-3">
+              <div className="px-4 sm:px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                     Appointment Confirmations ({filteredUpcomingApts.length})
@@ -450,7 +450,7 @@ export function RemindersPage({
                     return (
                       <li
                         key={apt.id}
-                        className="px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]"
+                        className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]"
                       >
                         <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -512,7 +512,7 @@ export function RemindersPage({
 
           {/* We Miss You Queue */}
           <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] overflow-hidden">
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
               <div>
                 <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                   We miss you ({filteredWeMissYou.length})
@@ -549,7 +549,7 @@ export function RemindersPage({
                   return (
                     <li
                       key={client.id}
-                      className="px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]"
+                      className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]"
                     >
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -661,18 +661,18 @@ export function RemindersPage({
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="bg-[#FAF9F6] dark:bg-[#1D1B1A] border-b border-stone-200 dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                    <th className="py-3 px-6">Client</th>
-                    <th className="py-3 px-4">Channel</th>
-                    <th className="py-3 px-4">Context</th>
-                    <th className="py-3 px-4">Message Preview</th>
-                    <th className="py-3 px-4">Sent At</th>
-                    <th className="py-3 px-6 text-right">Sent By</th>
+                    <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Client</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Channel</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Context</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Message Preview</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Sent At</th>
+                    <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Sent By</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100 dark:divide-[#262321]">
                   {filteredLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#1D1B1A]">
-                      <td className="py-3.5 px-6 whitespace-nowrap">
+                      <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
                         <div className="font-medium text-stone-900 dark:text-[#F5F5F4]">
                           {log.clientName}
                         </div>
@@ -711,7 +711,7 @@ export function RemindersPage({
       {activeTab === 'Scheduled / Automated' && (
         <div className="space-y-5">
           {/* Automated Rules */}
-          <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-4">
+          <div className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                 Automated Reminder Triggers
@@ -785,7 +785,7 @@ export function RemindersPage({
               {campaigns.map((cmp) => (
                 <div
                   key={cmp.id}
-                  className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-3"
+                  className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -842,7 +842,7 @@ export function RemindersPage({
             {templates.map((tpl) => (
               <div
                 key={tpl.id}
-                className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-6 space-y-3"
+                className="rounded-xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#292524] p-4 sm:p-6 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -869,24 +869,24 @@ export function RemindersPage({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-emerald-700" />
-                <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
+          <div className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <MessageSquare className="h-4 w-4 text-emerald-700 shrink-0" />
+                <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4] truncate">
                   Send reminder · {sendTarget.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSendTarget(null)}
-                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100"
+                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs">
               {sendTarget.whatsapp !== 'Agreed' && (
                 <div className="p-3 rounded-lg bg-amber-50 dark:bg-[#2D1F12] border border-amber-200 dark:border-[#4F351D] text-amber-800 dark:text-[#FDBA74] flex items-start gap-2">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -954,18 +954,18 @@ export function RemindersPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSendTarget(null)}
-                className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmSend}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Send &amp; log message</span>
@@ -987,7 +987,7 @@ export function RemindersPage({
               setTplName('');
               setTplBody('');
             }}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-2xl"
+            className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-2xl"
           >
             <h2 className="text-base font-display font-semibold">New WhatsApp template</h2>
             <input
@@ -1020,13 +1020,13 @@ export function RemindersPage({
               <button
                 type="button"
                 onClick={() => setNewTplOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs border border-stone-200"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs border border-stone-200"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
               >
                 Save template
               </button>
@@ -1053,7 +1053,7 @@ export function RemindersPage({
               setNewCmpOpen(false);
               setCmpTitle('');
             }}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-6 space-y-4 shadow-2xl"
+            className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] p-4 sm:p-6 space-y-4 shadow-2xl"
           >
             <h2 className="text-base font-display font-semibold">New reminder campaign</h2>
             <input
@@ -1074,13 +1074,13 @@ export function RemindersPage({
               <button
                 type="button"
                 onClick={() => setNewCmpOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs border border-stone-200"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs border border-stone-200"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium bg-[#6B1D2F] text-white"
               >
                 Create campaign
               </button>

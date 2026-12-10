@@ -445,14 +445,14 @@ export function CustomersPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               setImportFeedback('');
               setImportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#23201E] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4] hover:bg-stone-50 dark:hover:bg-[#23201E] transition-colors whitespace-nowrap"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Import CSV</span>
@@ -461,7 +461,7 @@ export function CustomersPage({
           <button
             type="button"
             onClick={openNewClientModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white transition-colors whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add client</span>
@@ -470,14 +470,14 @@ export function CustomersPage({
       </div>
 
       {/* Top KPI Strip (Summary Pills) + Instant Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
         <button
           type="button"
           onClick={() => {
             setSegmentFilter('all');
             setPage(1);
           }}
-          className={`text-left p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
+          className={`text-left p-4 sm:p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
             segmentFilter === 'all'
               ? 'bg-white dark:bg-[#171514] border-[#6B1D2F] dark:border-[#D9B679]'
               : 'bg-white dark:bg-[#171514] border-stone-200 dark:border-[#292524] hover:border-stone-300'
@@ -501,7 +501,7 @@ export function CustomersPage({
             setSegmentFilter((prev) => (prev === 'vip' ? 'all' : 'vip'));
             setPage(1);
           }}
-          className={`text-left p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
+          className={`text-left p-4 sm:p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
             segmentFilter === 'vip'
               ? 'bg-white dark:bg-[#171514] border-[#6B1D2F] dark:border-[#D9B679]'
               : 'bg-white dark:bg-[#171514] border-stone-200 dark:border-[#292524] hover:border-stone-300'
@@ -527,7 +527,7 @@ export function CustomersPage({
             setSegmentFilter((prev) => (prev === 'new' ? 'all' : 'new'));
             setPage(1);
           }}
-          className={`text-left p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
+          className={`text-left p-4 sm:p-5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
             segmentFilter === 'new'
               ? 'bg-white dark:bg-[#171514] border-[#6B1D2F] dark:border-[#D9B679]'
               : 'bg-white dark:bg-[#171514] border-stone-200 dark:border-[#292524] hover:border-stone-300'
@@ -547,8 +547,8 @@ export function CustomersPage({
       </div>
 
       {/* Instant Search & Consent Filter Strip */}
-      <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[240px] max-w-md">
+      <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+        <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
           <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -558,7 +558,7 @@ export function CustomersPage({
               setPage(1);
             }}
             placeholder="Instant search by client name or phone number..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
+            className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-900 dark:text-[#F5F5F4] placeholder:text-stone-400 focus:outline-none focus:border-[#6B1D2F]"
           />
         </div>
 
@@ -569,7 +569,7 @@ export function CustomersPage({
             setConsentFilter(e.target.value as 'All' | WhatsAppConsent);
             setPage(1);
           }}
-          className="px-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
+          className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-2 text-xs rounded-lg bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#342F2D] text-stone-800 dark:text-[#F5F5F4]"
         >
           <option value="All">All WhatsApp statuses</option>
           <option value="Agreed">Agreed</option>
@@ -581,14 +581,14 @@ export function CustomersPage({
           <button
             type="button"
             onClick={() => setSegmentFilter('all')}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-[#F3ECEE] text-[#6B1D2F] dark:bg-[#2E1A20] dark:text-[#F1D5B0]"
+            className="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-[#F3ECEE] text-[#6B1D2F] dark:bg-[#2E1A20] dark:text-[#F1D5B0]"
           >
             <span>Segment: {segmentFilter === 'vip' ? 'VIP / Repeat' : 'New This Month'}</span>
             <X className="h-3 w-3" />
           </button>
         )}
 
-        <span className="text-xs text-stone-500 dark:text-[#A19B95] tabular-nums ml-auto">
+        <span className="text-xs text-stone-500 dark:text-[#A19B95] tabular-nums sm:ml-auto">
           {filteredClients.length} of {clients.length} clients
         </span>
       </div>
@@ -599,16 +599,16 @@ export function CustomersPage({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#2B2725] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                <th className="py-3 px-3.5 w-12">Action</th>
-                <th className="py-3 px-3 w-12">Sl.</th>
-                <th className="py-3 px-4">Client</th>
-                <th className="py-3 px-4">Phone</th>
+                <th className="py-3 px-3.5 w-12 whitespace-nowrap">Action</th>
+                <th className="py-3 px-3 w-12 whitespace-nowrap">Sl.</th>
+                <th className="py-3 px-4 whitespace-nowrap">Client</th>
+                <th className="py-3 px-4 whitespace-nowrap">Phone</th>
                 <th className="py-3 px-3 text-right whitespace-nowrap">Visits</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Total Spend</th>
                 <th className="py-3 px-4 whitespace-nowrap">Last Visit</th>
                 <th className="py-3 px-4 whitespace-nowrap">Preferred Stylist</th>
-                <th className="py-3 px-3">Gender</th>
-                <th className="py-3 px-4">WhatsApp</th>
+                <th className="py-3 px-3 whitespace-nowrap">Gender</th>
+                <th className="py-3 px-4 whitespace-nowrap">WhatsApp</th>
               </tr>
               {/* Inline Column Filters preserved */}
               <tr className="bg-[#FDFCFA] dark:bg-[#181615] border-b border-stone-100 dark:border-[#262321]">
@@ -765,10 +765,10 @@ export function CustomersPage({
                       <td className="py-3.5 px-4 text-xs text-stone-700 dark:text-[#D5CEC7] whitespace-nowrap">
                         {st?.preferredStylist || '—'}
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-stone-500 dark:text-[#A19B95]">
+                      <td className="py-3.5 px-3 text-xs text-stone-500 dark:text-[#A19B95] whitespace-nowrap">
                         {client.gender || '—'}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <WhatsAppConsentText consent={client.whatsapp} />
                       </td>
                     </tr>
@@ -833,8 +833,8 @@ export function CustomersPage({
       {/* Slide-Over Client Detail Drawer */}
       {selectedClient && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between">
+          <div className="w-[95vw] sm:w-full max-w-md bg-white dark:bg-[#171514] h-full border-l border-stone-200 dark:border-[#292524] flex flex-col shadow-2xl">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-100 dark:border-[#262321] flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="h-10 w-10 rounded-full bg-[#6B1D2F] text-white text-sm font-display font-semibold flex items-center justify-center shrink-0">
                   {getInitials(selectedClient.name)}
@@ -851,14 +851,14 @@ export function CustomersPage({
               <button
                 type="button"
                 onClick={() => setSelectedClient(null)}
-                className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E] shrink-0"
                 aria-label="Close drawer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex-1 p-6 space-y-5 text-sm overflow-y-auto">
+            <div className="flex-1 p-4 sm:p-6 space-y-5 text-sm overflow-y-auto">
               {/* Summary Metrics */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-lg bg-[#FAF9F6] dark:bg-[#1D1B1A] border border-stone-200 dark:border-[#2B2725]">
@@ -1015,14 +1015,14 @@ export function CustomersPage({
               </div>
             </div>
 
-            <div className="p-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex items-center justify-between gap-2">
+            <div className="p-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
                   onDeleteClient(selectedClient.id);
                   setSelectedClient(null);
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium text-[#B91C1C] bg-[#FEF2F2] dark:bg-[#2D1517] border border-[#FACACA] dark:border-[#522427]"
+                className="inline-flex items-center gap-1 px-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium text-[#B91C1C] bg-[#FEF2F2] dark:bg-[#2D1517] border border-[#FACACA] dark:border-[#522427]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
@@ -1031,7 +1031,7 @@ export function CustomersPage({
                 <button
                   type="button"
                   onClick={() => openEditClientModal(selectedClient)}
-                  className="px-3.5 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-800 dark:text-[#F5F5F4]"
+                  className="px-3.5 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514] text-stone-800 dark:text-[#F5F5F4]"
                 >
                   Edit
                 </button>
@@ -1046,7 +1046,7 @@ export function CustomersPage({
                       onBookAgain(selectedClient, pref);
                       setSelectedClient(null);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" />
                     <span>+ Book Again</span>
@@ -1067,22 +1067,22 @@ export function CustomersPage({
         >
           <form
             onSubmit={handleSaveClient}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-[95vw] sm:w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
               <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                 {editingId ? 'Edit client' : 'Add client'}
               </h2>
               <button
                 type="button"
                 onClick={() => setAddModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
+                className="p-2 sm:p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:hover:bg-[#23201E]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm">
               {formError && (
                 <div className="p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#2D1517] border border-[#FACACA] text-xs text-[#B91C1C] dark:text-[#FCA5A5]">
                   {formError}
@@ -1116,7 +1116,7 @@ export function CustomersPage({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 dark:text-[#A19B95] mb-1">
                     Gender
@@ -1177,17 +1177,17 @@ export function CustomersPage({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setAddModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 {editingId ? 'Save changes' : 'Add client'}
               </button>
@@ -1205,22 +1205,22 @@ export function CustomersPage({
         >
           <form
             onSubmit={handleImportSubmit}
-            className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
+            className="w-[95vw] sm:w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#171514] border border-stone-200 dark:border-[#2C2826] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-200 dark:border-[#262321] flex items-center justify-between">
               <h2 className="text-lg font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
                 Import clients from CSV
               </h2>
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100"
+                className="p-2 sm:p-1.5 rounded-lg text-stone-500 hover:bg-stone-100"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-3 text-xs">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-3 text-xs">
               <p className="text-stone-500 dark:text-[#A19B95]">
                 Paste CSV lines with columns: <code className="font-mono-tabular">Name,Mobile,Gender,Birthday,WhatsApp</code>. Duplicate mobile numbers are automatically skipped.
               </p>
@@ -1237,17 +1237,17 @@ export function CustomersPage({
               )}
             </div>
 
-            <div className="px-6 py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-stone-200 dark:border-[#262321] bg-[#FAF9F6] dark:bg-[#1D1B1A] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-medium border border-stone-200 dark:border-[#342F2D] bg-white dark:bg-[#171514]"
               >
                 Close
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
+                className="px-4 py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[#6B1D2F] hover:bg-[#571625] text-white"
               >
                 Run CSV import
               </button>

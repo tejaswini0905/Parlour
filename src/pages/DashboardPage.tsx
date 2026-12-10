@@ -36,6 +36,7 @@ interface DashboardPageProps {
   staff: StaffMember[];
   inventory: InventoryItem[];
   campaigns?: ReminderCampaign[];
+  profileName?: string;
   onNavigate: (route: RouteId) => void;
   onBillAppointment?: (appointment: Appointment) => void;
   onOpenNewAppointment?: () => void;
@@ -471,7 +472,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('billing')}
-          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-5 flex flex-col justify-between gap-4"
+          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4"
         >
           <div className="flex items-center justify-between gap-3 w-full">
             <span className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
@@ -508,7 +509,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('appointments')}
-          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-5 flex flex-col justify-between gap-4"
+          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4"
         >
           <div className="flex items-center justify-between gap-3 w-full">
             <span className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
@@ -545,7 +546,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('staff')}
-          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-5 flex flex-col justify-between gap-4"
+          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4"
         >
           <div className="flex items-center justify-between gap-3 w-full">
             <span className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
@@ -585,7 +586,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('inventory')}
-          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-5 flex flex-col justify-between gap-4"
+          className="group text-left portal-card-interactive bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4"
         >
           <div className="flex items-center justify-between gap-3 w-full">
             <span className="text-xs font-medium text-stone-500 dark:text-[#A19B95]">
@@ -625,7 +626,7 @@ export function DashboardPage({
       {/* Middle Row: 2-Column Bento Layout (Left 65% = Revenue & Bookings Overview Chart, Right 35% = Live Stylist & Chair Occupancy + Quick-Action Tiles) */}
       <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)] gap-5 items-stretch">
         {/* Left (65%): Interactive Revenue & Bookings Overview Chart */}
-        <div className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-6 flex flex-col justify-between gap-5">
+        <div className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">
@@ -702,7 +703,7 @@ export function DashboardPage({
           </div>
 
           {/* 4 Summary Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3.5 px-4 rounded-xl bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#2B2725]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 py-3 px-3.5 sm:py-3.5 sm:px-4 rounded-xl bg-[#F8F7F4] dark:bg-[#1D1B1A] border border-[#EAE6DF] dark:border-[#2B2725]">
             <div>
               <div className="text-[11px] font-medium text-stone-500 dark:text-[#A19B95]">Collected</div>
               <div className="mt-1 text-lg font-display font-semibold tabular-nums text-stone-900 dark:text-[#F5F5F4]">
@@ -732,7 +733,7 @@ export function DashboardPage({
           {/* Interactive Revenue & Bookings Chart or Table */}
           {chartView === 'chart' ? (
             <div className="pt-1 flex-1 flex flex-col justify-end space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-[#A19B95]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 dark:text-[#A19B95]">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-[#6B1D2F] dark:bg-[#D9B679]" />
@@ -833,7 +834,7 @@ export function DashboardPage({
         </div>
 
         {/* Right (35%): Live Stylist & Chair Occupancy + Quick-Action Tiles */}
-        <div className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-6 flex flex-col justify-between gap-5">
+        <div className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-5">
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -895,15 +896,15 @@ export function DashboardPage({
             <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-[#8E8780]">
               Front-Desk Quick Actions
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() =>
                   onOpenNewAppointment ? onOpenNewAppointment() : onNavigate('appointments')
                 }
-                className="flex flex-col items-start gap-2 p-3 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
+                className="flex flex-row sm:flex-col items-center sm:items-start gap-2.5 sm:gap-2 p-3 min-h-[44px] sm:min-h-0 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
               >
-                <span className="h-7 w-7 rounded-lg bg-[#6B1D2F] text-white flex items-center justify-center">
+                <span className="h-7 w-7 rounded-lg bg-[#6B1D2F] text-white flex items-center justify-center shrink-0">
                   <Plus className="h-3.5 w-3.5" />
                 </span>
                 <span className="text-xs font-semibold text-stone-900 dark:text-[#F5F5F4] leading-tight">
@@ -916,9 +917,9 @@ export function DashboardPage({
                 onClick={() =>
                   onOpenQuickBill ? onOpenQuickBill() : onNavigate('billing')
                 }
-                className="flex flex-col items-start gap-2 p-3 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
+                className="flex flex-row sm:flex-col items-center sm:items-start gap-2.5 sm:gap-2 p-3 min-h-[44px] sm:min-h-0 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
               >
-                <span className="h-7 w-7 rounded-lg bg-white dark:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#3A3532] text-[#6B1D2F] dark:text-[#D9B679] flex items-center justify-center">
+                <span className="h-7 w-7 rounded-lg bg-white dark:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#3A3532] text-[#6B1D2F] dark:text-[#D9B679] flex items-center justify-center shrink-0">
                   <Receipt className="h-3.5 w-3.5" />
                 </span>
                 <span className="text-xs font-semibold text-stone-900 dark:text-[#F5F5F4] leading-tight">
@@ -931,9 +932,9 @@ export function DashboardPage({
                 onClick={() =>
                   onOpenAddClient ? onOpenAddClient() : onNavigate('clients')
                 }
-                className="flex flex-col items-start gap-2 p-3 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
+                className="flex flex-row sm:flex-col items-center sm:items-start gap-2.5 sm:gap-2 p-3 min-h-[44px] sm:min-h-0 rounded-xl bg-[#F8F7F4] hover:bg-[#F2EFE8] dark:bg-[#1D1B1A] dark:hover:bg-[#252220] border border-[#EAE6DF] dark:border-[#2F2B28] text-left transition-colors"
               >
-                <span className="h-7 w-7 rounded-lg bg-white dark:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#3A3532] text-[#6B1D2F] dark:text-[#D9B679] flex items-center justify-center">
+                <span className="h-7 w-7 rounded-lg bg-white dark:bg-[#2A2624] border border-[#EAE6DF] dark:border-[#3A3532] text-[#6B1D2F] dark:text-[#D9B679] flex items-center justify-center shrink-0">
                   <UserPlus className="h-3.5 w-3.5" />
                 </span>
                 <span className="text-xs font-semibold text-stone-900 dark:text-[#F5F5F4] leading-tight">
@@ -947,7 +948,7 @@ export function DashboardPage({
 
       {/* Bottom Row: Today's Live Appointment Timeline */}
       <section className="portal-card bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] rounded-xl overflow-hidden">
-        <div className="p-6 pb-4 border-b border-[#EAE6DF] dark:border-[#292524] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 sm:pb-4 border-b border-[#EAE6DF] dark:border-[#292524] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -965,8 +966,8 @@ export function DashboardPage({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F8F7F4] dark:bg-[#221F1D] border border-[#EAE6DF] dark:border-[#322E2B]">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto max-w-full">
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F8F7F4] dark:bg-[#221F1D] border border-[#EAE6DF] dark:border-[#322E2B] overflow-x-auto max-w-full">
               <button
                 type="button"
                 onClick={() => setQueueFilter('active')}
@@ -1038,13 +1039,13 @@ export function DashboardPage({
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-[#F8F7F4] dark:bg-[#1D1B1A] border-b border-[#EAE6DF] dark:border-[#292524] text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A19B95]">
-                  <th className="py-3 px-6 whitespace-nowrap">Slot &amp; Code</th>
+                  <th className="py-3 px-4 sm:px-6 whitespace-nowrap">Slot &amp; Code</th>
                   <th className="py-3 px-4 whitespace-nowrap">Client</th>
                   <th className="py-3 px-4 whitespace-nowrap">Services</th>
                   <th className="py-3 px-4 whitespace-nowrap">Stylist</th>
                   <th className="py-3 px-4 text-right whitespace-nowrap">Estimate</th>
                   <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                  <th className="py-3 px-6 text-right whitespace-nowrap">Action</th>
+                  <th className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0ECE5] dark:divide-[#262321]">
@@ -1053,7 +1054,7 @@ export function DashboardPage({
                     key={apt.id}
                     className="hover:bg-[#F8F7F4] dark:hover:bg-[#1D1B1A] transition-colors"
                   >
-                    <td className="py-3.5 px-6 whitespace-nowrap">
+                    <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
                       <div className="font-mono-tabular text-xs font-semibold text-stone-900 dark:text-[#F5F5F4]">
                         {apt.time24}
                         <span className="ml-1.5 font-normal text-stone-400">
@@ -1101,7 +1102,7 @@ export function DashboardPage({
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <AppointmentStatusBadge status={apt.status} />
                     </td>
-                    <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() =>
@@ -1126,7 +1127,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('appointments')}
-          className="portal-card-interactive text-left p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
+          className="portal-card-interactive text-left p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -1162,7 +1163,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('inventory')}
-          className="portal-card-interactive text-left p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
+          className="portal-card-interactive text-left p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -1198,7 +1199,7 @@ export function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('reminders')}
-          className="portal-card-interactive text-left p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
+          className="portal-card-interactive text-left p-4 sm:p-5 rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -1233,7 +1234,7 @@ export function DashboardPage({
       {/* Breakdown 3-Column Bento Row */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Top services */}
-        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-6 flex flex-col justify-between">
+        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -1274,7 +1275,7 @@ export function DashboardPage({
         </div>
 
         {/* Top products */}
-        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-6 flex flex-col justify-between">
+        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
@@ -1317,7 +1318,7 @@ export function DashboardPage({
         </div>
 
         {/* Staff performance */}
-        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-6 flex flex-col justify-between">
+        <div className="portal-card rounded-xl bg-white dark:bg-[#171514] border border-[#EAE6DF] dark:border-[#292524] p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-display font-semibold text-stone-900 dark:text-[#F5F5F4]">
