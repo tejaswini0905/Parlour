@@ -137,7 +137,7 @@ export default function App() {
         if (parsed && typeof parsed.isAuthenticated === 'boolean') {
           return {
             isAuthenticated: parsed.isAuthenticated,
-            ownerName: parsed.ownerName || 'Parashuram',
+            ownerName: parsed.ownerName || 'Parasharam',
             ownerEmail: parsed.ownerEmail || 'parasharam1604@gmail.com',
             salonName: parsed.salonName,
           };
@@ -148,12 +148,12 @@ export default function App() {
     }
     return {
       isAuthenticated: false,
-      ownerName: 'Parashuram',
+      ownerName: 'Parasharam',
       ownerEmail: 'parasharam1604@gmail.com',
     };
   });
 
-  const [profileName, setProfileName] = useState(() => authSession.ownerName || 'Parashuram');
+  const [profileName, setProfileName] = useState(() => authSession.ownerName || 'Parasharam');
   const [profileEmail, setProfileEmail] = useState(
     () => authSession.ownerEmail || 'parasharam1604@gmail.com'
   );

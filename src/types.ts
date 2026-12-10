@@ -263,6 +263,7 @@ export interface WebsiteGalleryItem {
   title: string;
   doneBy: string;
   accentTone: string;
+  imageUrl?: string;
 }
 
 export interface WebsiteBrandItem {

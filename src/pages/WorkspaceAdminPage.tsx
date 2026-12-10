@@ -755,7 +755,22 @@ export function WebsitePage({
   const [newTestName, setNewTestName] = useState('');
   const [newTestQuote, setNewTestQuote] = useState('');
   const [newGalleryTitle, setNewGalleryTitle] = useState('');
+  const [newGalleryImage, setNewGalleryImage] = useState<string | null>(null);
+  const [newGalleryFileName, setNewGalleryFileName] = useState('');
   const [newClosedDate, setNewClosedDate] = useState('');
+
+  const handleGalleryFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setNewGalleryFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setNewGalleryImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const saveSection = (label: string) => {
     onUpdateWebsite(draft, `Updated Website → ${label}`);
@@ -1070,11 +1085,19 @@ export function WebsitePage({
                     key={item.id}
                     className="p-3 rounded-lg border border-[#E6E0D8] dark:border-[#2B2725] bg-[#FAF8F6] dark:bg-[#1D1B1A] flex items-center gap-3"
                   >
-                    <div
-                      className={`h-12 w-12 rounded-lg bg-gradient-to-br ${item.accentTone} shrink-0 flex items-center justify-center text-[#5E5852]`}
-                    >
-                      <ImageIcon className="h-4 w-4" />
-                    </div>
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="h-12 w-12 rounded-lg object-cover border border-[#DDD5CB] dark:border-[#342F2D] shrink-0"
+                      />
+                    ) : (
+                      <div
+                        className={`h-12 w-12 rounded-lg bg-gradient-to-br ${item.accentTone} shrink-0 flex items-center justify-center text-[#5E5852]`}
+                      >
+                        <ImageIcon className="h-4 w-4" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="font-medium text-sm truncate">
                         {idx + 1}. {item.title}
@@ -1125,40 +1148,84 @@ export function WebsitePage({
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={newGalleryTitle}
-                  onChange={(e) => setNewGalleryTitle(e.target.value)}
-                  placeholder="Photo caption (e.g. Balayage highlights)"
-                  className="px-3 py-1.5 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A]"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!newGalleryTitle.trim()) return;
-                    setDraft({
-                      ...draft,
-                      gallery: {
-                        ...draft.gallery,
-                        items: [
-                          ...draft.gallery.items,
-                          {
-                            id: `gal-${Date.now()}`,
-                            title: newGalleryTitle.trim(),
-                            doneBy: 'not set',
-                            accentTone: 'from-[#EAE1D8] to-[#D6C8BA]',
-                          },
-                        ],
-                      },
-                    });
-                    setNewGalleryTitle('');
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add photo ({draft.gallery.items.length}/60)</span>
-                </button>
+              <div className="p-4 rounded-xl border border-dashed border-[#DDD5CB] dark:border-[#342F2D] bg-[#FAF8F6] dark:bg-[#1D1B1A] space-y-3">
+                <div className="text-xs font-medium text-[#5E5852] dark:text-[#A19B95]">
+                  Add new gallery photo from PC
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] hover:bg-[#FAF8F6]">
+                    <ImageIcon className="h-4 w-4 text-[#6B1D2F] dark:text-[#D9B679]" />
+                    <span>{newGalleryFileName ? 'Change photo' : 'Choose photo from PC...'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleGalleryFileSelect}
+                      className="sr-only"
+                    />
+                  </label>
+                  {newGalleryImage && (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={newGalleryImage}
+                        alt="Preview"
+                        className="h-10 w-10 rounded-lg object-cover border border-[#DDD5CB]"
+                      />
+                      <span className="text-[11px] text-[#746D66] truncate max-w-[140px]">
+                        {newGalleryFileName}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewGalleryImage(null);
+                          setNewGalleryFileName('');
+                        }}
+                        className="text-xs text-[#B91C1C]"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={newGalleryTitle}
+                    onChange={(e) => setNewGalleryTitle(e.target.value)}
+                    placeholder="Photo caption (e.g. Balayage highlights)"
+                    className="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-[#DDD5CB] dark:border-[#342F2D] bg-white dark:bg-[#171514] text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newGalleryTitle.trim()) return;
+                      setDraft({
+                        ...draft,
+                        gallery: {
+                          ...draft.gallery,
+                          items: [
+                            ...draft.gallery.items,
+                            {
+                              id: `gal-${Date.now()}`,
+                              title: newGalleryTitle.trim(),
+                              doneBy: 'not set',
+                              accentTone: 'from-[#EAE1D8] to-[#D6C8BA]',
+                              imageUrl: newGalleryImage || undefined,
+                            },
+                          ],
+                        },
+                      });
+                      setNewGalleryTitle('');
+                      setNewGalleryImage(null);
+                      setNewGalleryFileName('');
+                    }}
+                    disabled={draft.gallery.items.length >= 60}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#6B1D2F] hover:bg-[#571625] text-white disabled:opacity-45"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add photo ({draft.gallery.items.length}/60)</span>
+                  </button>
+                </div>
               </div>
 
               <button
